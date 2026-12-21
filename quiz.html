@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>맞춤법 한판 · 헷갈리는 우리말 게임</title>
+<meta name="description" content="OX 퀴즈, 4지선다, 타임어택으로 익히는 한글 맞춤법·띄어쓰기·표준어. 문제마다 정확한 해설과 오답 노트, 최고 점수 저장까지.">
+<meta name="theme-color" content="#3D5AFE">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="맞춤법 한판">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="맞춤법 한판">
+<meta property="og:description" content="헷갈리는 우리말, 게임으로 끝내기. OX·4지선다·타임어택·오답 노트.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233D5AFE'/%3E%3Cstop offset='1' stop-color='%237C4DFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Apple SD Gothic Neo,Malgun Gothic,sans-serif' font-size='34' font-weight='800' fill='%23fff' text-anchor='middle'%3E한%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#12151D;
+    --ink-2:#4A5262;
+    --ink-3:#6E7788;
+    --paper:#F4F6FB;
+    --surface:#FFFFFF;
+    --line:#E5E9F2;
+    --brand:#3D5AFE;
+    --brand-2:#7C4DFF;
+    --brand-soft:#EDF0FF;
+    --ok:#0B9C6B;
+    --ok-soft:#E8F8F1;
+    --no:#EF4444;
+    --no-soft:#FDEDED;
+    --gold:#FFB020;
+    --gold-soft:#FFF6E3;
+    --radius:22px;
+    --shadow:0 12px 32px rgba(21,31,66,.08), 0 2px 6px rgba(21,31,66,.04);
+    --shadow-sm:0 4px 14px rgba(21,31,66,.06);
+    --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--font);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+    letter-spacing:-0.01em;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(55% 38% at 12% 0%, rgba(61,90,254,.13), transparent 70%),
+      radial-gradient(45% 36% at 92% 6%, rgba(124,77,255,.12), transparent 70%),
+      radial-gradient(60% 45% at 50% 104%, rgba(255,176,32,.10), transparent 70%);
+  }
+  .glyphs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .glyphs span{
+    position:absolute;font-weight:800;color:rgba(18,21,29,.035);
+    font-size:clamp(140px,24vw,300px);line-height:1;letter-spacing:-.06em;user-select:none;
+  }
+  .glyphs span:nth-child(1){top:-4%;left:-8%}
+  .glyphs span:nth-child(2){top:38%;right:-12%}
+  .glyphs span:nth-child(3){bottom:-10%;left:18%}
+  [hidden]{display:none!important}
+  button{font-family:inherit;letter-spacing:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  button:disabled{cursor:default}
+  :focus-visible{outline:3px solid rgba(61,90,254,.45);outline-offset:3px;border-radius:12px}
+
+  .app{
+    position:relative;z-index:1;
+    width:100%;max-width:780px;margin:0 auto;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  .screen{display:none;animation:rise .32s cubic-bezier(.2,.8,.2,1)}
+  .screen.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(4px)}50%{transform:translateX(-4px)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,176,32,.45)}100%{box-shadow:0 0 0 14px rgba(255,176,32,0)}}
+
+  /* ---------- top bar ----------*/
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand-mark{
+    width:42px;height:42px;flex:0 0 42px;border-radius:13px;
+    background:linear-gradient(140deg,var(--brand),var(--brand-2));
+    color:#fff;display:grid;place-items:center;
+    font-weight:800;font-size:21px;letter-spacing:-.04em;
+    box-shadow:0 6px 16px rgba(61,90,254,.28);
+  }
+  .brand-text{min-width:0}
+  .brand-text strong{display:block;font-size:16px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+  .brand-text span{display:block;font-size:11.5px;color:var(--ink-3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{
+    width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:rgba(255,255,255,.85);
+    border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2);
+    transition:transform .15s,background .15s,box-shadow .15s;
+  }
+  .icon-btn:hover{background:#fff;box-shadow:var(--shadow-sm)}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn svg{width:20px;height:20px}
+
+  /* ---------- home ----------*/
+  .hero{
+    position:relative;overflow:hidden;
+    background:linear-gradient(150deg,#fff 0%,#F8F9FF 52%,#F2F0FF 100%);
+    border:1px solid #E8EBF7;border-radius:28px;
+    padding:clamp(22px,5.4vw,34px);
+    box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-46px;top:-52px;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(124,77,255,.16),rgba(61,90,254,.05) 60%,transparent 72%);
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--brand);
+    background:var(--brand-soft);border:1px solid rgba(61,90,254,.14);
+    padding:6px 11px;border-radius:99px;margin:0 0 14px;
+  }
+  .hero h1{
+    margin:0;font-size:clamp(29px,7.6vw,44px);line-height:1.24;letter-spacing:-.045em;font-weight:800;
+    color:var(--ink);word-break:keep-all;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(transparent 58%, #FFE08A 58%, #FFE08A 92%, transparent 92%);
+    padding:0 2px;
+  }
+  .hero-sub{margin:12px 0 0;font-size:14.5px;color:var(--ink-2);line-height:1.6;word-break:keep-all;max-width:34em}
+  .stat-row{display:flex;gap:18px;margin-top:20px;padding-top:16px;border-top:1px dashed #DDE2F2}
+  .stat-row div{flex:1;min-width:0}
+  .stat-row b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat-row span{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600;margin-top:2px}
+
+  .section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 12px}
+  .section-title h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.03em}
+  .section-title span{font-size:12px;color:var(--ink-3);font-weight:600}
+
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .mode-card{
+    position:relative;text-align:left;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 15px 15px;box-shadow:var(--shadow-sm);
+    transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,border-color .16s;
+    display:flex;flex-direction:column;gap:9px;min-height:146px;
+  }
+  .mode-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(21,31,66,.10);border-color:#D6DCF2}
+  .mode-card:active{transform:scale(.98)}
+  .mode-icon{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;font-size:16px;letter-spacing:-.02em;
+  }
+  .mode-icon svg{width:20px;height:20px}
+  .mode-card[data-mode="ox"] .mode-icon{background:var(--ok-soft);color:var(--ok)}
+  .mode-card[data-mode="choice"] .mode-icon{background:var(--brand-soft);color:var(--brand);font-size:12px;letter-spacing:-1px}
+  .mode-card[data-mode="time"] .mode-icon{background:#FFF0E8;color:#F4692B}
+  .mode-card[data-mode="mix"] .mode-icon{background:#F4EEFF;color:#7C4DFF}
+  .mode-name{font-size:15.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+  .mode-desc{font-size:11.5px;color:var(--ink-3);font-weight:500;line-height:1.45;word-break:keep-all}
+  .mode-best{
+    margin-top:auto;font-size:11px;font-weight:700;color:var(--ink-3);
+    display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;
+  }
+  .mode-best.has{color:var(--brand)}
+
+  .notebook-card{
+    width:100%;display:flex;align-items:center;gap:13px;margin-top:12px;text-align:left;
+    background:linear-gradient(120deg,#fff,#FFFBEF);
+    border:1.5px dashed #F0D9A6;border-radius:20px;padding:15px 16px;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .notebook-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+  .notebook-emoji{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;font-size:18px}
+  .notebook-text{flex:1;min-width:0}
+  .notebook-text strong{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em}
+  .notebook-text span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .notebook-count{
+    flex:0 0 auto;font-size:12px;font-weight:800;color:#B47600;background:#fff;
+    border:1px solid #F2DFB4;border-radius:99px;padding:5px 10px;font-variant-numeric:tabular-nums;
+  }
+  .footnote{margin:20px 4px 0;font-size:11px;line-height:1.7;color:var(--ink-3);text-align:center}
+
+  /* ---------- quiz ----------*/
+  .quiz-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .progress-wrap{flex:1;display:flex;align-items:center;gap:9px;min-width:0}
+  .progress{flex:1;height:8px;border-radius:99px;background:#E7EBF5;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  .progress-label{font-size:11.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+  .score-chip{
+    display:inline-flex;align-items:baseline;gap:2px;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:7px 10px;font-size:12px;font-weight:700;color:var(--ink-3);
+    box-shadow:var(--shadow-sm);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .score-chip b{font-size:14px;color:var(--ink);font-weight:800;transition:color .2s}
+  .score-chip b.pop{animation:pop .3s ease}
+  #screen-quiz.time-mode .progress-wrap{visibility:hidden}
+  .timer{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
+  .timer-track{flex:1;height:10px;border-radius:99px;background:#E7EBF5;overflow:hidden}
+  .timer-fill{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#FFC24B,#FF8A3D);transition:width .1s linear,background .3s}
+  .timer-text{font-size:13px;font-weight:800;color:#C97A00;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+  .timer.low .timer-fill{background:linear-gradient(90deg,#FF6B6B,#EF4444)}
+  .timer.low .timer-text{color:var(--no)}
+  .combo{
+    display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;
+    background:var(--gold-soft);border:1px solid #F5DCA8;color:#A96A00;
+    font-size:12px;font-weight:800;padding:6px 11px;border-radius:99px;
+    animation:pop .3s ease;font-variant-numeric:tabular-nums;
+  }
+  .combo b{font-size:14px}
+  .combo.pop2{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+
+  .quiz-body{
+    background:var(--surface);border:1px solid var(--line);border-radius:26px;
+    padding:clamp(18px,4.6vw,30px);box-shadow:var(--shadow);
+  }
+  .quiz-body.shake{animation:shake .4s ease}
+  .q-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;background:var(--brand-soft);color:var(--brand);
+    font-weight:800;font-size:11.5px;padding:5px 10px;border-radius:99px;letter-spacing:-.01em;
+  }
+  .q-type{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--ink-3)}
+  .question{
+    margin:0 0 8px;font-size:clamp(21px,5.6vw,29px);line-height:1.46;font-weight:800;
+    letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .q-guide{margin:0 0 18px;font-size:12px;color:var(--ink-3);font-weight:600}
+  .answers{margin-top:20px}
+  .answers.ox{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .ox-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    height:clamp(104px,27vw,132px);border-radius:22px;border:2px solid var(--line);background:#fff;
+    transition:transform .14s,border-color .16s,background .16s,color .16s,opacity .2s;
+  }
+  .ox-btn[data-i="0"]{--tint:var(--ok);--tint-soft:var(--ok-soft)}
+  .ox-btn[data-i="1"]{--tint:var(--no);--tint-soft:var(--no-soft)}
+  .ox-btn:hover{border-color:var(--tint);background:var(--tint-soft);color:var(--tint)}
+  .ox-btn:active{transform:scale(.97)}
+  .ox-glyph{font-size:clamp(34px,9vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.04em;color:var(--ink-2);transition:color .16s}
+  .ox-btn:hover .ox-glyph{color:var(--tint)}
+  .ox-label{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+  .ox-btn.correct{border-color:var(--ok);background:var(--ok-soft)}
+  .ox-btn.correct .ox-glyph,.ox-btn.correct .ox-label{color:var(--ok)}
+  .ox-btn.wrong{border-color:var(--no);background:var(--no-soft)}
+  .ox-btn.wrong .ox-glyph,.ox-btn.wrong .ox-label{color:var(--no)}
+  .ox-btn.dim{opacity:.4}
+
+  .answers.options{display:grid;gap:9px}
+  .opt{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    padding:14px 15px;border-radius:16px;border:1.5px solid var(--line);background:#fff;
+    font-size:clamp(14.5px,3.9vw,16.5px);font-weight:600;color:var(--ink);line-height:1.45;
+    word-break:keep-all;overflow-wrap:anywhere;
+    transition:transform .12s,border-color .16s,background .16s,opacity .2s;
+  }
+  .opt:hover{border-color:#C7D0F0;background:#FBFCFF}
+  .opt:active{transform:scale(.99)}
+  .opt-num{
+    flex:0 0 27px;height:27px;border-radius:9px;background:#F1F3F9;color:var(--ink-3);
+    display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;
+  }
+  .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.correct .opt-num{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--no);background:var(--no-soft)}
+  .opt.wrong .opt-num{background:var(--no);color:#fff}
+  .opt.dim{opacity:.45}
+
+  .feedback{margin-top:18px;border-radius:18px;padding:15px 16px;background:#F6F8FD;border:1px solid var(--line);animation:pop .28s ease}
+  .feedback.ok{background:var(--ok-soft);border-color:rgba(11,156,107,.24)}
+  .feedback.no{background:var(--no-soft);border-color:rgba(239,68,68,.22)}
+  .fb-head{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+  .fb-head .dot{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;flex:0 0 25px}
+  .feedback.ok .dot{background:var(--ok)}
+  .feedback.no .dot{background:var(--no)}
+  .fb-fix{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ink-2);word-break:keep-all}
+  .fb-fix b{color:var(--ink);background:#fff;padding:2px 8px;border-radius:8px;border:1px solid rgba(18,21,29,.07);word-break:break-all}
+  .fb-explain{margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+  .fb-example{margin:9px 0 0;font-size:13px;color:var(--ink-3);border-left:3px solid rgba(18,21,29,.1);padding-left:10px;word-break:keep-all;line-height:1.55}
+  .fb-example b{font-weight:700;color:var(--ink-3)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:54px;padding:0 20px;border-radius:16px;font-size:15.5px;font-weight:800;letter-spacing:-.02em;
+    transition:transform .14s,box-shadow .16s,background .16s,color .16s;width:100%;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 10px 22px rgba(61,90,254,.26)}
+  .btn.primary:hover{box-shadow:0 14px 28px rgba(61,90,254,.32)}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:#C9D2EC;background:#FBFCFF}
+  .btn.text{background:none;color:var(--ink-3);font-weight:700;height:44px;font-size:13.5px}
+  .btn.small{width:auto;height:38px;padding:0 13px;font-size:12.5px;border-radius:12px}
+  .btn.danger{background:#fff;border:1.5px solid #F5C9C9;color:#C83C3C}
+  #nextBtn{margin-top:15px}
+
+  /* ---------- result ----------*/
+  .result-top-title{flex:1;font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+  .result-card{padding:clamp(22px,5vw,34px);text-align:center}
+  .result-card .eyebrow{margin-bottom:18px}
+  .ring{
+    --p:0;width:164px;height:164px;border-radius:50%;margin:0 auto 18px;position:relative;
+    display:grid;place-items:center;
+    background:conic-gradient(from -90deg,var(--brand) calc(var(--p)*1%), #E9ECF6 0);
+    transition:background .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .ring::after{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}
+  .ring-inner{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:center;gap:1px}
+  .ring-inner b{font-size:44px;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1}
+  .ring-inner small{font-size:16px;font-weight:800;color:var(--ink-3)}
+  .result-card h2{margin:0;font-size:clamp(23px,5.6vw,28px);font-weight:800;letter-spacing:-.04em}
+  .result-desc{margin:8px auto 0;max-width:26em;font-size:14px;color:var(--ink-2);word-break:keep-all;line-height:1.6}
+  .new-record{
+    display:inline-flex;align-items:center;gap:6px;margin:14px 0 0;
+    background:var(--gold-soft);color:#9A6200;border:1px solid #F3DDA8;
+    padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:800;
+    animation:pulse 1.4s ease-out 2;
+  }
+  .result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 20px}
+  .result-stats div{background:#F7F8FD;border-radius:15px;padding:12px 6px}
+  .result-stats b{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.25}
+  .result-stats span{display:block;font-size:11px;color:var(--ink-3);font-weight:700;margin-top:2px}
+  .result-actions{display:grid;gap:9px}
+
+  .wrong-preview{margin-top:14px;padding:18px 16px}
+  .wrong-preview h3{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .wrong-preview .sub{margin:0 0 12px;font-size:12px;color:var(--ink-3);font-weight:600}
+
+  /* ---------- notebook ----------*/
+  .screen-title{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .screen-sub{margin:-2px 2px 14px;font-size:12.5px;color:var(--ink-3);font-weight:500;word-break:keep-all}
+  .note-list{display:grid;gap:9px}
+  .note-item{
+    background:#fff;border:1px solid var(--line);border-left:3px solid #F3B7B7;border-radius:15px;
+    padding:2px 14px;box-shadow:var(--shadow-sm);overflow:hidden;
+  }
+  .note-item summary{
+    list-style:none;cursor:pointer;padding:13px 0;display:flex;align-items:center;gap:9px;
+    font-size:14px;font-weight:700;color:var(--ink);line-height:1.45;word-break:keep-all;
+  }
+  .note-item summary::-webkit-details-marker{display:none}
+  .note-item summary .badge{flex:0 0 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .note-item summary .note-q{flex:1;min-width:0}
+  .note-item summary .chev{color:var(--ink-3);font-size:12px;transition:transform .2s;flex:0 0 auto}
+  .note-item[open] summary .chev{transform:rotate(180deg)}
+  .note-body{padding:0 0 15px;border-top:1px dashed #EBEFF8;margin-top:2px;padding-top:12px}
+  .note-fix{margin:0 0 7px;font-size:13px;font-weight:700;color:var(--ink-2)}
+  .note-fix b{color:var(--ink);background:var(--brand-soft);padding:2px 7px;border-radius:7px;word-break:break-all}
+  .note-explain{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+  .note-example{margin:8px 0 0;font-size:12.5px;color:var(--ink-3);line-height:1.55;border-left:3px solid #EDF0F8;padding-left:9px;word-break:keep-all}
+  .note-count{margin:9px 0 0;font-size:11px;font-weight:700;color:#C25050}
+  .empty{
+    text-align:center;padding:46px 20px;background:#fff;border:1px dashed #DDE3F0;border-radius:22px;
+  }
+  .empty .big{font-size:30px;margin-bottom:8px}
+  .empty p{margin:0;font-size:13.5px;color:var(--ink-3);line-height:1.7;word-break:keep-all}
+  .sticky-cta{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));margin-top:16px;z-index:5;padding:0}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);
+    background:rgba(18,21,29,.94);color:#fff;font-size:12.5px;font-weight:700;
+    padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+    z-index:50;max-width:calc(100vw - 40px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:720px){
+    .app{padding-left:24px;padding-right:24px}
+    .mode-grid{gap:14px}
+    .mode-card{min-height:158px;padding:19px 18px 17px}
+    .mode-name{font-size:17px}
+    .mode-desc{font-size:12.5px}
+    .result-card{padding:38px}
+    .btn:hover{transform:translateY(-1px)}
+  }
+  @media (max-width:360px){
+    .app{padding-left:13px;padding-right:13px}
+    .hero h1{font-size:27px}
+    .mode-card{padding:14px 12px}
+    .stat-row{gap:10px}
+    .ox-btn{height:96px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  }
+</style>
+<meta name="google-adsense-account" content="ca-pub-7812413577546152">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7812413577546152" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="glyphs" aria-hidden="true"><span>가</span><span>한</span><span>글</span></div>
+
+<nav aria-label="사이트 이동" style="position:relative;z-index:3;max-width:780px;margin:0 auto;padding:12px 16px 0;display:flex;gap:8px;flex-wrap:wrap;font-family:-apple-system,BlinkMacSystemFont,system-ui,'Noto Sans KR','Malgun Gothic',sans-serif">
+  <a href="/" style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #E5E9F2;color:#4A5262;text-decoration:none;font-size:13px;font-weight:700">← 맞춤법 한판 홈</a>
+  <a href="/#guides" style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #E5E9F2;color:#4A5262;text-decoration:none;font-size:13px;font-weight:700">유형별 해설</a>
+  <a href="/#columns" style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #E5E9F2;color:#4A5262;text-decoration:none;font-size:13px;font-weight:700">국어 칼럼</a>
+  <a href="/about" style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #E5E9F2;color:#4A5262;text-decoration:none;font-size:13px;font-weight:700">소개</a>
+  <a href="/privacy" style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #E5E9F2;color:#4A5262;text-decoration:none;font-size:13px;font-weight:700">개인정보처리방침</a>
+</nav>
+<main class="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen active">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">한</div>
+        <div class="brand-text">
+          <strong>맞춤법 한판</strong>
+          <span>헷갈리는 우리말, 게임으로 끝내기</span>
+        </div>
+      </div>
+      <button class="icon-btn" id="soundToggle" type="button" aria-label="효과음 끄기" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
+    </header>
+
+    <div class="hero">
+      <p class="eyebrow">매일 3분 · <span id="totalCount">0</span>문제</p>
+      <h1>헷갈리는 우리말,<br><em>게임으로</em> 끝내기</h1>
+      <p class="hero-sub">OX부터 타임어택까지. 문제마다 왜 맞고 왜 틀리는지 알려 주고, 틀린 문제는 오답 노트에 차곡차곡 쌓여요.</p>
+      <div class="stat-row">
+        <div><b id="statAccuracy">—</b><span>내 정답률</span></div>
+        <div><b id="statSolved">0</b><span>푼 문제</span></div>
+        <div><b id="statWrong">0</b><span>오답 노트</span></div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>모드 선택</h2>
+      <span>한 판에 10문제</span>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="ox" type="button">
+        <span class="mode-icon" aria-hidden="true">O/X</span>
+        <span class="mode-name">OX 퀴즈</span>
+        <span class="mode-desc">문장의 표기가 맞으면 O, 틀리면 X</span>
+        <span class="mode-best" data-best="ox">기록 없음</span>
+      </button>
+      <button class="mode-card" data-mode="choice" type="button">
+        <span class="mode-icon" aria-hidden="true">①②③</span>
+        <span class="mode-name">4지선다</span>
+        <span class="mode-desc">맞는 표기와 표현을 골라내기</span>
+        <span class="mode-best" data-best="choice">기록 없음</span>
+      </button>
+      <button class="mode-card" data-mode="time" type="button">
+        <span class="mode-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12.5" r="8.5"/><path d="M12 7.5v5.5l3.5 2"/></svg>
+        </span>
+        <span class="mode-name">타임어택 60초</span>
+        <span class="mode-desc">콤보를 쌓아 점수를 올려라</span>
+        <span class="mode-best" data-best="time">기록 없음</span>
+      </button>
+      <button class="mode-card" data-mode="mix" type="button">
+        <span class="mode-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        </span>
+        <span class="mode-name">랜덤 믹스</span>
+        <span class="mode-desc">OX와 4지선다가 섞여서 출제</span>
+        <span class="mode-best" data-best="mix">기록 없음</span>
+      </button>
+    </div>
+
+    <button class="notebook-card" id="openNote" type="button">
+      <span class="notebook-emoji" aria-hidden="true">📒</span>
+      <span class="notebook-text">
+        <strong>오답 노트</strong>
+        <span id="noteEmptyHint">틀린 문제만 모아 다시 풀어 보세요.</span>
+      </span>
+      <span class="notebook-count" id="noteCount">0</span>
+    </button>
+
+    <p class="footnote">모든 문제와 해설은 국립국어원 표준국어대사전·온라인가나다를 기준으로 했어요.<br>기록은 이 브라우저에만 저장됩니다.</p>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screen-quiz" class="screen">
+    <header class="quiz-top">
+      <button class="icon-btn" id="quitBtn" type="button" aria-label="그만두고 홈으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="progress-wrap">
+        <div class="progress" role="progressbar" aria-label="문제 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progressBar"></i></div>
+        <span class="progress-label" id="progressLabel">1 / 10</span>
+      </div>
+      <div class="score-chip"><b id="scoreValue">0</b>점</div>
+    </header>
+
+    <div class="timer" id="timerWrap" hidden>
+      <div class="timer-track"><i class="timer-fill" id="timerBar"></i></div>
+      <span class="timer-text" id="timerText">60</span>
+    </div>
+    <div class="combo" id="comboTag" hidden>🔥 <b id="comboValue">2</b> 콤보 <span id="comboBonus"></span></div>
+
+    <div class="quiz-body" id="quizBody">
+      <div class="q-meta">
+        <span class="badge" id="qTag">표준어</span>
+        <span class="q-type" id="qType">OX 퀴즈</span>
+      </div>
+      <h2 class="question" id="questionText"></h2>
+      <p class="q-guide" id="qGuide"></p>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" hidden aria-live="polite">
+        <div class="fb-head"><span class="dot" id="fbDot">✓</span><strong id="fbTitle">정답이에요!</strong></div>
+        <p class="fb-fix" id="fbFix" hidden></p>
+        <p class="fb-explain" id="fbExplain"></p>
+        <p class="fb-example" id="fbExample"></p>
+        <button class="btn primary" id="nextBtn" type="button">다음 문제</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screen-result" class="screen">
+    <header class="quiz-top">
+      <button class="icon-btn" data-action="home" type="button" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="result-top-title">한 판 결과</div>
+      <div class="score-chip"><b id="resultScoreChip">0</b>점</div>
+    </header>
+
+    <div class="card result-card">
+      <p class="eyebrow" id="resultMode">OX 퀴즈</p>
+      <div class="ring" id="resultRing" style="--p:0">
+        <div class="ring-inner"><b id="resultAcc">0</b><small>%</small></div>
+      </div>
+      <h2 id="resultGrade">맞춤법 달인</h2>
+      <p class="result-desc" id="resultDesc"></p>
+      <p class="new-record" id="newRecord" hidden>🎉 최고 기록 갱신!</p>
+      <div class="result-stats">
+        <div><b id="rCorrect">0/0</b><span>정답</span></div>
+        <div><b id="rCombo">0</b><span>최고 콤보</span></div>
+        <div><b id="rBest">0</b><span>최고 점수</span></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn primary" id="retryBtn" type="button">같은 모드 다시 하기</button>
+        <button class="btn ghost" id="resultReviewBtn" type="button">틀린 문제 복습하기</button>
+        <button class="btn text" data-action="home" type="button">홈으로</button>
+      </div>
+    </div>
+
+    <div class="card wrong-preview" id="wrongPreview" hidden>
+      <h3>이번 판에서 틀린 문제</h3>
+      <p class="sub">해설을 펼쳐서 확인해 보세요.</p>
+      <div class="note-list" id="wrongPreviewList"></div>
+    </div>
+  </section>
+
+  <!-- ================= NOTEBOOK ================= -->
+  <section id="screen-note" class="screen">
+    <header class="quiz-top">
+      <button class="icon-btn" data-action="home" type="button" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="progress-wrap"><h2 class="screen-title">오답 노트</h2></div>
+      <button class="btn small danger" id="clearNoteBtn" type="button">비우기</button>
+    </header>
+    <p class="screen-sub" id="noteSub"></p>
+    <div class="note-list" id="noteList"></div>
+    <div class="empty" id="noteEmpty" hidden>
+      <div class="big" aria-hidden="true">🌱</div>
+      <p>아직 틀린 문제가 없어요.<br>한 판 풀고 나면 틀린 문제만 여기에 모여요.</p>
+    </div>
+    <div class="sticky-cta" id="noteCta" hidden>
+      <button class="btn primary" id="reviewBtn" type="button">오답 다시 풀기</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="quiz-data">{"meta":{"title":"맞춤법 한판","version":"1.3.0","note":"일반용 한글 맞춤법·띄어쓰기·표준어 문제. 모든 해설은 국립국어원 표준국어대사전·온라인가나다 답변을 근거로 작성했다."},"ox":[{"id":"ox-01","tag":"되/돼","type":"ox","text":"이제 가도 되요?","answer":"X","fix":"돼요","explain":"'되어요'가 줄어 '돼요'가 됩니다. '되-' 뒤에 '-어요'가 붙은 형태이므로 '돼요'로 적습니다. '되요'는 쓸 수 없는 표기입니다.","example":"이거 먹어도 돼요? / 지금 출발해도 돼요."},{"id":"ox-02","tag":"되/돼","type":"ox","text":"이제 가도 돼요?","answer":"O","fix":"","explain":"'되어요'가 줄어 '돼요'가 됩니다. '되-' 뒤에 '-어요'가 붙은 형태이므로 '돼요'로 적습니다. '되요'는 쓸 수 없는 표기입니다.","example":"이거 먹어도 돼요? / 지금 출발해도 돼요."},{"id":"ox-03","tag":"안/않","type":"ox","text":"그렇게 하면 않 돼.","answer":"X","fix":"안 돼","explain":"'안'은 부사 '아니'의 준말이고, '않'은 '아니하-'의 준말이라 뒤에 '-다, -고, -아서' 같은 어미가 와야 합니다. 여기서는 '아니 돼'의 뜻이므로 '안 돼'로 적습니다.","example":"그건 안 돼. / 그는 오지 않았다."},{"id":"ox-04","tag":"안/않","type":"ox","text":"그렇게 하면 안 돼.","answer":"O","fix":"","explain":"'안'은 부사 '아니'의 준말이고, '않'은 '아니하-'의 준말이라 뒤에 '-다, -고, -아서' 같은 어미가 와야 합니다. 여기서는 '아니 돼'의 뜻이므로 '안 돼'로 적습니다.","example":"그건 안 돼. / 그는 오지 않았다."},{"id":"ox-05","tag":"며칠","type":"ox","text":"내일 몇 일에 만날까?","answer":"X","fix":"며칠","explain":"'몇'과 '일(日)'이 결합한 것처럼 보이지만 실제 발음이 [며칠]이므로 소리 나는 대로 '며칠'로 적습니다. 날짜와 날수 모두 '며칠'입니다.","example":"오늘이 며칠이지? / 며칠 동안 비가 내렸다."},{"id":"ox-06","tag":"며칠","type":"ox","text":"오늘은 며칠이지?","answer":"O","fix":"","explain":"'몇'과 '일(日)'이 결합한 것처럼 보이지만 실제 발음이 [며칠]이므로 소리 나는 대로 '며칠'로 적습니다. 날짜와 날수 모두 '며칠'입니다.","example":"오늘이 며칠이지? / 며칠 동안 비가 내렸다."},{"id":"ox-07","tag":"금세","type":"ox","text":"요즘 금새 어두워진다.","answer":"X","fix":"금세","explain":"'금세'는 '금시에'가 줄어든 말입니다. '금새'는 물건값이나 시세를 뜻하는 다른 말이라 '지금 바로'의 뜻으로 쓸 수 없습니다.","example":"금세 다 먹었다. / 요즘은 금세 어두워진다."},{"id":"ox-08","tag":"금세","type":"ox","text":"금세 다 먹어 버렸다.","answer":"O","fix":"","explain":"'금세'는 '금시에'가 줄어든 말입니다. '금새'는 물건값이나 시세를 뜻하는 다른 말이라 '지금 바로'의 뜻으로 쓸 수 없습니다.","example":"금세 다 먹었다. / 요즘은 금세 어두워진다."},{"id":"ox-09","tag":"어이없다","type":"ox","text":"그건 정말 어의없는 말이다.","answer":"X","fix":"어이없는","explain":"표준어는 '어이없다'입니다. '어의'는 '말의 뜻(語義)'이나 '임금의 의원(御醫)'을 뜻하는 다른 말이라 이 자리에 어울리지 않습니다.","example":"너무 어이없어서 말이 안 나왔다."},{"id":"ox-10","tag":"어이없다","type":"ox","text":"그건 정말 어이없는 일이다.","answer":"O","fix":"","explain":"표준어는 '어이없다'입니다. '어의'는 '말의 뜻(語義)'이나 '임금의 의원(御醫)'을 뜻하는 다른 말이라 이 자리에 어울리지 않습니다.","example":"너무 어이없어서 말이 안 나왔다."},{"id":"ox-11","tag":"희한하다","type":"ox","text":"그는 희안한 재주가 있다.","answer":"X","fix":"희한한","explain":"표준어는 '희한하다(稀罕-)'입니다. '드물 희(稀)'와 '드물 한(罕)'이 합쳐진 말로, '안(安)'과는 관계가 없습니다.","example":"정말 희한한 일이 다 있다."},{"id":"ox-12","tag":"희한하다","type":"ox","text":"그는 희한한 재주가 있다.","answer":"O","fix":"","explain":"표준어는 '희한하다(稀罕-)'입니다. '드물 희(稀)'와 '드물 한(罕)'이 합쳐진 말로, '안(安)'과는 관계가 없습니다.","example":"정말 희한한 일이 다 있다."},{"id":"ox-13","tag":"설거지","type":"ox","text":"오늘은 설겆이를 했다.","answer":"X","fix":"설거지","explain":"표준어는 '설거지'입니다. '설겆이'는 잘못된 표기입니다.","example":"밥을 먹고 설거지를 했다."},{"id":"ox-14","tag":"설거지","type":"ox","text":"설거지를 하고 방을 쓸었다.","answer":"O","fix":"","explain":"표준어는 '설거지'입니다. '설겆이'는 잘못된 표기입니다.","example":"밥을 먹고 설거지를 했다."},{"id":"ox-15","tag":"무난하다","type":"ox","text":"그건 문안한 선택이었다.","answer":"X","fix":"무난한","explain":"표준어는 '무난하다(無難-)'입니다. '문안하다'는 '웃어른께 안부를 여쭈다'는 뜻으로만 씁니다.","example":"무난한 디자인이라 마음에 든다."},{"id":"ox-16","tag":"무난하다","type":"ox","text":"그건 무난한 선택이었다.","answer":"O","fix":"","explain":"표준어는 '무난하다(無難-)'입니다. '문안하다'는 '웃어른께 안부를 여쭈다'는 뜻으로만 씁니다.","example":"무난한 디자인이라 마음에 든다."},{"id":"ox-17","tag":"바람","type":"ox","text":"네가 오기를 바램.","answer":"X","fix":"바람","explain":"'바라다'의 명사형은 '바람'입니다. '바램'은 '색이 바래다'에서 온 형태로, 소망의 뜻으로는 쓰지 않습니다.","example":"좋은 일만 있기를 바람."},{"id":"ox-18","tag":"바람","type":"ox","text":"네가 행복하기를 바람.","answer":"O","fix":"","explain":"'바라다'의 명사형은 '바람'입니다. '바램'은 '색이 바래다'에서 온 형태로, 소망의 뜻으로는 쓰지 않습니다.","example":"좋은 일만 있기를 바람."},{"id":"ox-19","tag":"봬요","type":"ox","text":"내일 뵈요.","answer":"X","fix":"봬요","explain":"'뵈어요'가 줄어 '봬요'가 됩니다. 어간 '뵈-' 뒤에 보조사 '요'가 곧바로 붙을 수는 없으므로 '뵈요'는 틀린 표기입니다.","example":"그럼 내일 봬요."},{"id":"ox-20","tag":"봬요","type":"ox","text":"내일 봬요.","answer":"O","fix":"","explain":"'뵈어요'가 줄어 '봬요'가 됩니다. 어간 '뵈-' 뒤에 보조사 '요'가 곧바로 붙을 수는 없으므로 '뵈요'는 틀린 표기입니다.","example":"그럼 내일 봬요."},{"id":"ox-21","tag":"낫다/낳다","type":"ox","text":"감기가 드디어 낳았다.","answer":"X","fix":"나았다","explain":"병이 회복될 때는 '낫다'를 써서 '나았다'로 적습니다. '낳다'는 아이를 낳거나 알을 낳을 때 씁니다.","example":"감기가 다 나았다. / 아이를 낳았다."},{"id":"ox-22","tag":"낫다/낳다","type":"ox","text":"감기가 다 나았다.","answer":"O","fix":"","explain":"병이 회복될 때는 '낫다'를 써서 '나았다'로 적습니다. '낳다'는 아이를 낳거나 알을 낳을 때 씁니다.","example":"감기가 다 나았다. / 아이를 낳았다."},{"id":"ox-23","tag":"역할","type":"ox","text":"그는 자기 역활을 다했다.","answer":"X","fix":"역할","explain":"한자 '役割'을 소리 나는 대로 적은 말이 '역할'입니다. '역활'은 잘못된 표기입니다.","example":"제 역할을 다했다."},{"id":"ox-24","tag":"역할","type":"ox","text":"그는 자기 역할을 다했다.","answer":"O","fix":"","explain":"한자 '役割'을 소리 나는 대로 적은 말이 '역할'입니다. '역활'은 잘못된 표기입니다.","example":"제 역할을 다했다."},{"id":"ox-25","tag":"오랜만","type":"ox","text":"오랫만에 친구를 만났다.","answer":"X","fix":"오랜만에","explain":"'오랜만'은 '오래간만'이 줄어든 말입니다. '오랫만'이 아니라 '오랜만'으로 적습니다.","example":"오랜만에 고향에 갔다."},{"id":"ox-26","tag":"오랜만","type":"ox","text":"오랜만에 친구를 만났다.","answer":"O","fix":"","explain":"'오랜만'은 '오래간만'이 줄어든 말입니다. '오랫만'이 아니라 '오랜만'으로 적습니다.","example":"오랜만에 고향에 갔다."},{"id":"ox-27","tag":"찌개","type":"ox","text":"김치찌게를 끓였다.","answer":"X","fix":"김치찌개","explain":"표준어는 '찌개'입니다. '찌게'는 잘못된 표기입니다.","example":"김치찌개가 얼큰하다."},{"id":"ox-28","tag":"찌개","type":"ox","text":"김치찌개가 맛있다.","answer":"O","fix":"","explain":"표준어는 '찌개'입니다. '찌게'는 잘못된 표기입니다.","example":"김치찌개가 얼큰하다."},{"id":"ox-29","tag":"떡볶이","type":"ox","text":"떡복이를 먹었다.","answer":"X","fix":"떡볶이","explain":"표준어는 '떡볶이'입니다. 떡을 '볶아' 만든 음식이므로 '볶이'로 적습니다.","example":"분식집에서 떡볶이를 먹었다."},{"id":"ox-30","tag":"떡볶이","type":"ox","text":"분식집에서 떡볶이를 먹었다.","answer":"O","fix":"","explain":"표준어는 '떡볶이'입니다. 떡을 '볶아' 만든 음식이므로 '볶이'로 적습니다.","example":"분식집에서 떡볶이를 먹었다."},{"id":"ox-31","tag":"육개장","type":"ox","text":"점심으로 육계장을 시켰다.","answer":"X","fix":"육개장","explain":"표준어는 '육개장'입니다. 쇠고기를 넣고 끓인 '개장(국)'이라는 뜻에서 비롯된 말입니다.","example":"육개장 한 그릇 주세요."},{"id":"ox-32","tag":"육개장","type":"ox","text":"점심으로 육개장을 시켰다.","answer":"O","fix":"","explain":"표준어는 '육개장'입니다. 쇠고기를 넣고 끓인 '개장(국)'이라는 뜻에서 비롯된 말입니다.","example":"육개장 한 그릇 주세요."},{"id":"ox-33","tag":"띄어쓰기","type":"ox","text":"그 일은 내가 할수 있다.","answer":"X","fix":"할 수 있다","explain":"'수'는 방법이나 가능성을 뜻하는 의존 명사이므로 앞말과 띄어 '할 수 있다'로 적습니다.","example":"너도 할 수 있어."},{"id":"ox-34","tag":"띄어쓰기","type":"ox","text":"그 일은 내가 할 수 있다.","answer":"O","fix":"","explain":"'수'는 방법이나 가능성을 뜻하는 의존 명사이므로 앞말과 띄어 '할 수 있다'로 적습니다.","example":"너도 할 수 있어."},{"id":"ox-35","tag":"어떡해","type":"ox","text":"그걸 나보고 어떻해?","answer":"X","fix":"어떡해","explain":"'어떡해'는 '어떻게 해'가 줄어든 말입니다. '어떻해'라는 형태는 없습니다.","example":"나 이제 어떡해?"},{"id":"ox-36","tag":"어떡해","type":"ox","text":"그걸 나보고 어떡해?","answer":"O","fix":"","explain":"'어떡해'는 '어떻게 해'가 줄어든 말입니다. '어떻해'라는 형태는 없습니다.","example":"나 이제 어떡해?"},{"id":"ox-37","tag":"맞히다","type":"ox","text":"시험 문제를 모두 맞추었다.","answer":"X","fix":"맞혔다","explain":"답이 맞았는지 가릴 때는 '맞히다'를 써서 '맞혔다'로 적습니다. '맞추다'는 '옷을 맞추다'처럼 서로 어울리게 하거나 견줄 때 씁니다.","example":"정답을 맞히다 / 옷을 맞추다"},{"id":"ox-38","tag":"맞히다","type":"ox","text":"답을 모두 맞혔다.","answer":"O","fix":"","explain":"답이 맞았는지 가릴 때는 '맞히다'를 써서 '맞혔다'로 적습니다. '맞추다'는 '옷을 맞추다'처럼 서로 어울리게 하거나 견줄 때 씁니다.","example":"정답을 맞히다 / 옷을 맞추다"},{"id":"ox-39","tag":"틀리다/다르다","type":"ox","text":"약속 장소가 틀려요.","answer":"X","fix":"달라요","explain":"'틀리다'는 '맞다'의 반대말이고, '다르다'는 '같다'의 반대말입니다. 장소가 같지 않다는 뜻이므로 '달라요'가 맞습니다.","example":"내 생각과 달라요."},{"id":"ox-40","tag":"틀리다/다르다","type":"ox","text":"약속 장소가 달라요.","answer":"O","fix":"","explain":"'틀리다'는 '맞다'의 반대말이고, '다르다'는 '같다'의 반대말입니다. 장소가 같지 않다는 뜻이므로 '달라요'가 맞습니다.","example":"내 생각과 달라요."},{"id":"ox-41","tag":"왠지","type":"ox","text":"웬지 오늘은 기분이 좋다.","answer":"X","fix":"왠지","explain":"'왠지'는 '왜인지'가 줄어든 말입니다. '웬'은 '어떤'의 뜻으로 명사 앞에 씁니다.","example":"왠지 기분이 좋다. / 웬 사람이 왔어?"},{"id":"ox-42","tag":"왠지","type":"ox","text":"왠지 오늘은 기분이 좋다.","answer":"O","fix":"","explain":"'왠지'는 '왜인지'가 줄어든 말입니다. '웬'은 '어떤'의 뜻으로 명사 앞에 씁니다.","example":"왠지 기분이 좋다. / 웬 사람이 왔어?"},{"id":"ox-43","tag":"웬일","type":"ox","text":"왠일이야, 이 시간에?","answer":"X","fix":"웬일이야","explain":"'웬일'은 '어떤 일'의 뜻으로 '웬'을 씁니다. '왠'이 쓰이는 말은 '왠지' 정도입니다.","example":"웬일로 일찍 왔네."},{"id":"ox-44","tag":"웬일","type":"ox","text":"웬일이야, 이 시간에?","answer":"O","fix":"","explain":"'웬일'은 '어떤 일'의 뜻으로 '웬'을 씁니다. '왠'이 쓰이는 말은 '왠지' 정도입니다.","example":"웬일로 일찍 왔네."},{"id":"ox-45","tag":"띄어쓰기","type":"ox","text":"몇개만 주세요.","answer":"X","fix":"몇 개","explain":"'몇'은 관형사, '개'는 단위를 나타내는 의존 명사이므로 '몇 개'처럼 띄어 씁니다.","example":"사과 몇 개만 주세요."},{"id":"ox-46","tag":"띄어쓰기","type":"ox","text":"몇 개만 주세요.","answer":"O","fix":"","explain":"'몇'은 관형사, '개'는 단위를 나타내는 의존 명사이므로 '몇 개'처럼 띄어 씁니다.","example":"사과 몇 개만 주세요."},{"id":"ox-47","tag":"밖에","type":"ox","text":"나는 너 밖에 없다.","answer":"X","fix":"너밖에","explain":"'밖에'는 '그것 이외에는'의 뜻을 더하는 조사이므로 앞말에 붙여 '너밖에'로 적습니다.","example":"이제 너밖에 없다."},{"id":"ox-48","tag":"밖에","type":"ox","text":"나는 너밖에 없다.","answer":"O","fix":"","explain":"'밖에'는 '그것 이외에는'의 뜻을 더하는 조사이므로 앞말에 붙여 '너밖에'로 적습니다.","example":"이제 너밖에 없다."},{"id":"ox-49","tag":"할게요","type":"ox","text":"제가 할께요.","answer":"X","fix":"할게요","explain":"어미 '-ㄹ게'는 소리 나는 대로 '께'가 아니라 '게'로 적습니다. 따라서 '할게요'가 맞습니다.","example":"제가 먼저 할게요."},{"id":"ox-50","tag":"할게요","type":"ox","text":"제가 할게요.","answer":"O","fix":"","explain":"어미 '-ㄹ게'는 소리 나는 대로 '께'가 아니라 '게'로 적습니다. 따라서 '할게요'가 맞습니다.","example":"제가 먼저 할게요."},{"id":"ox-51","tag":"쩨쩨하다","type":"ox","text":"그는 인심이 째째하다.","answer":"X","fix":"쩨쩨하다","explain":"표준어는 '쩨쩨하다'입니다. '째째하다'는 잘못된 표기입니다.","example":"인심이 쩨쩨하다."},{"id":"ox-52","tag":"쩨쩨하다","type":"ox","text":"그는 인심이 쩨쩨하다.","answer":"O","fix":"","explain":"표준어는 '쩨쩨하다'입니다. '째째하다'는 잘못된 표기입니다.","example":"인심이 쩨쩨하다."},{"id":"ox-53","tag":"알맞은","type":"ox","text":"알맞는 표현을 골라 주세요.","answer":"X","fix":"알맞은","explain":"'알맞다'는 형용사이므로 관형형은 '알맞은'입니다. '-는'은 동사 어간 뒤에 붙습니다.","example":"알맞은 답을 고르세요."},{"id":"ox-54","tag":"알맞은","type":"ox","text":"알맞은 표현을 골랐다.","answer":"O","fix":"","explain":"'알맞다'는 형용사이므로 관형형은 '알맞은'입니다. '-는'은 동사 어간 뒤에 붙습니다.","example":"알맞은 답을 고르세요."},{"id":"ox-55","tag":"든지/던지","type":"ox","text":"네가 무엇을 하던지 마음대로 해라.","answer":"X","fix":"하든지","explain":"'든지'는 어느 것을 골라도 된다는 선택의 뜻이고, '던지'는 과거의 일을 회상할 때 씁니다. 여기서는 선택이므로 '하든지'가 맞습니다.","example":"가든지 말든지 네 마음이다."},{"id":"ox-56","tag":"든지/던지","type":"ox","text":"네가 무엇을 하든지 마음대로 해라.","answer":"O","fix":"","explain":"'든지'는 어느 것을 골라도 된다는 선택의 뜻이고, '던지'는 과거의 일을 회상할 때 씁니다. 여기서는 선택이므로 '하든지'가 맞습니다.","example":"가든지 말든지 네 마음이다."},{"id":"ox-57","tag":"이에요/예요","type":"ox","text":"저는 학생예요.","answer":"X","fix":"학생이에요","explain":"받침이 있는 말 뒤에는 '이에요', 받침이 없을 때는 '예요'를 씁니다. '학생'에는 받침이 있으므로 '학생이에요'가 맞습니다.","example":"저는 학생이에요. / 저는 의사예요."},{"id":"ox-58","tag":"이에요/예요","type":"ox","text":"저는 학생이에요.","answer":"O","fix":"","explain":"받침이 있는 말 뒤에는 '이에요', 받침이 없을 때는 '예요'를 씁니다. '학생'에는 받침이 있으므로 '학생이에요'가 맞습니다.","example":"저는 학생이에요. / 저는 의사예요."},{"id":"ox-59","tag":"로서/로써","type":"ox","text":"그는 학생으로써 성실하다.","answer":"X","fix":"학생으로서","explain":"'로서'는 자격이나 신분을, '로써'는 수단이나 재료를 나타냅니다. '학생'이라는 신분을 나타내므로 '학생으로서'가 맞습니다.","example":"부모로서 해야 할 일 / 이것은 물로써 만든 것이다."},{"id":"ox-60","tag":"로서/로써","type":"ox","text":"그는 학생으로서 성실하다.","answer":"O","fix":"","explain":"'로서'는 자격이나 신분을, '로써'는 수단이나 재료를 나타냅니다. '학생'이라는 신분을 나타내므로 '학생으로서'가 맞습니다.","example":"부모로서 해야 할 일 / 이것은 물로써 만든 것이다."},{"id":"ox-61","tag":"잊다/잃다","type":"ox","text":"그 약속은 이미 잃어버렸다.","answer":"X","fix":"잊어버렸다","explain":"'잊다'는 기억이 사라질 때, '잃다'는 가지고 있던 것을 잃을 때 씁니다. 약속을 기억하지 못한다는 뜻이므로 '잊어버렸다'가 맞습니다.","example":"약속을 잊어버렸다. / 지갑을 잃어버렸다."},{"id":"ox-62","tag":"잊다/잃다","type":"ox","text":"그 약속은 이미 잊어버렸다.","answer":"O","fix":"","explain":"'잊다'는 기억이 사라질 때, '잃다'는 가지고 있던 것을 잃을 때 씁니다. 약속을 기억하지 못한다는 뜻이므로 '잊어버렸다'가 맞습니다.","example":"약속을 잊어버렸다. / 지갑을 잃어버렸다."},{"id":"ox-63","tag":"쫓다","type":"ox","text":"그의 뒤를 쫒아갔다.","answer":"X","fix":"쫓아갔다","explain":"표준어는 '쫓다'입니다. '쫒다'는 잘못된 표기입니다.","example":"경찰이 범인을 쫓아갔다."},{"id":"ox-64","tag":"쫓다","type":"ox","text":"경찰이 범인을 쫓아갔다.","answer":"O","fix":"","explain":"표준어는 '쫓다'입니다. '쫒다'는 잘못된 표기입니다.","example":"경찰이 범인을 쫓아갔다."},{"id":"ox-65","tag":"바뀌다","type":"ox","text":"계획이 많이 바꼈다.","answer":"X","fix":"바뀌었다","explain":"'바뀌다'의 활용형은 '바뀌었다'입니다. '바꼈다'는 구어에서 쓰는 잘못된 형태입니다.","example":"일정이 바뀌었다."},{"id":"ox-66","tag":"바뀌다","type":"ox","text":"계획이 많이 바뀌었다.","answer":"O","fix":"","explain":"'바뀌다'의 활용형은 '바뀌었다'입니다. '바꼈다'는 구어에서 쓰는 잘못된 형태입니다.","example":"일정이 바뀌었다."},{"id":"ox-67","tag":"됐다","type":"ox","text":"결국 일이 잘 됬다.","answer":"X","fix":"됐다","explain":"'됐다'는 '되었다'가 줄어든 말입니다. '되었-'이 줄어 '됐-'이 되므로 '됬다'는 쓰지 않습니다.","example":"일이 잘 됐다."},{"id":"ox-68","tag":"됐다","type":"ox","text":"결국 일이 잘 됐다.","answer":"O","fix":"","explain":"'됐다'는 '되었다'가 줄어든 말입니다. '되었-'이 줄어 '됐-'이 되므로 '됬다'는 쓰지 않습니다.","example":"일이 잘 됐다."},{"id":"ox-69","tag":"웬만하면","type":"ox","text":"왠만하면 참아라.","answer":"X","fix":"웬만하면","explain":"'웬만하면'은 '웬만하다'의 활용형입니다. '왠만하면'으로 적지 않습니다.","example":"웬만하면 한 번만 봐줘."},{"id":"ox-70","tag":"웬만하면","type":"ox","text":"웬만하면 참아라.","answer":"O","fix":"","explain":"'웬만하면'은 '웬만하다'의 활용형입니다. '왠만하면'으로 적지 않습니다.","example":"웬만하면 한 번만 봐줘."},{"id":"ox-71","tag":"통째로","type":"ox","text":"먹다 남은 걸 통채로 버렸다.","answer":"X","fix":"통째로","explain":"표준어는 '통째로'입니다. '통채로'는 '채(體)'를 잘못 붙여 만든 표기입니다.","example":"사과를 통째로 먹었다."},{"id":"ox-72","tag":"통째로","type":"ox","text":"사과를 통째로 먹었다.","answer":"O","fix":"","explain":"표준어는 '통째로'입니다. '통채로'는 '채(體)'를 잘못 붙여 만든 표기입니다.","example":"사과를 통째로 먹었다."},{"id":"ox-73","tag":"가르치다/가리키다","type":"ox","text":"선생님이 칠판을 가르친다.","answer":"X","fix":"가리킨다","explain":"'가르치다'는 지식이나 기술을 가르칠 때, '가리키다'는 손가락이나 사물로 무엇을 가리킬 때 씁니다.","example":"국어를 가르치다 / 손가락으로 가리키다"},{"id":"ox-74","tag":"가르치다/가리키다","type":"ox","text":"선생님이 국어를 가르친다.","answer":"O","fix":"","explain":"'가르치다'는 지식이나 기술을 가르칠 때, '가리키다'는 손가락이나 사물로 무엇을 가리킬 때 씁니다.","example":"국어를 가르치다 / 손가락으로 가리키다"},{"id":"ox-75","tag":"깍두기","type":"ox","text":"깍뚜기를 담갔다.","answer":"X","fix":"깍두기","explain":"표준어는 '깍두기'입니다. 'ㄱ, ㅂ' 받침 뒤에서 나는 된소리는 된소리로 적지 않으므로 [깍뚜기]로 소리 나도 '깍두기'로 적습니다.","example":"깍두기를 담그다."},{"id":"ox-76","tag":"깍두기","type":"ox","text":"깍두기를 담갔다.","answer":"O","fix":"","explain":"표준어는 '깍두기'입니다. 'ㄱ, ㅂ' 받침 뒤에서 나는 된소리는 된소리로 적지 않으므로 [깍뚜기]로 소리 나도 '깍두기'로 적습니다.","example":"깍두기를 담그다."},{"id":"ox-77","tag":"메다/매다","type":"ox","text":"가방을 매고 학교에 갔다.","answer":"X","fix":"메고","explain":"'메다'는 가방이나 짐을 어깨에 걸칠 때, '매다'는 넥타이나 신발끈을 묶을 때 씁니다. 가방은 어깨에 '메는' 것이므로 '메고'가 맞습니다.","example":"가방을 메다 / 넥타이를 매다"},{"id":"ox-78","tag":"메다/매다","type":"ox","text":"어깨에 가방을 메고 걸었다.","answer":"O","fix":"","explain":"'메다'는 가방이나 짐을 어깨에 걸칠 때, '매다'는 넥타이나 신발끈을 묶을 때 씁니다. 가방은 어깨에 '메는' 것이므로 '메고'가 맞습니다.","example":"가방을 메다 / 넥타이를 매다"},{"id":"ox-79","tag":"붙이다/부치다","type":"ox","text":"우표를 부쳐 편지를 보냈다.","answer":"X","fix":"붙여","explain":"우표는 편지에 '붙이고', 편지나 소포는 '부친다'고 합니다. '붙이다'는 접착, '부치다'는 보내는 일에 씁니다.","example":"우표를 붙이다 / 편지를 부치다"},{"id":"ox-80","tag":"붙이다/부치다","type":"ox","text":"우표를 붙여 편지를 부쳤다.","answer":"O","fix":"","explain":"우표는 편지에 '붙이고', 편지나 소포는 '부친다'고 합니다. '붙이다'는 접착, '부치다'는 보내는 일에 씁니다.","example":"우표를 붙이다 / 편지를 부치다"},{"id":"ox-81","tag":"설레다","type":"ox","text":"마음이 자꾸 설레인다.","answer":"X","fix":"설렌다","explain":"'설레다'를 '설레이다'로 쓰지 않습니다. 활용형은 '설레어 → 설렌다'입니다.","example":"여행 생각에 마음이 설렌다."},{"id":"ox-82","tag":"설레다","type":"ox","text":"마음이 자꾸 설렌다.","answer":"O","fix":"","explain":"'설레다'를 '설레이다'로 쓰지 않습니다. 활용형은 '설레어 → 설렌다'입니다.","example":"여행 생각에 마음이 설렌다."},{"id":"ox-83","tag":"베개","type":"ox","text":"베게를 베고 누웠다.","answer":"X","fix":"베개를","explain":"표준어는 '베개'입니다. '베게'는 잘못된 표기입니다.","example":"베개를 베고 잤다."},{"id":"ox-84","tag":"베개","type":"ox","text":"베개를 베고 누웠다.","answer":"O","fix":"","explain":"표준어는 '베개'입니다. '베게'는 잘못된 표기입니다.","example":"베개를 베고 잤다."},{"id":"ox-85","tag":"깨끗이","type":"ox","text":"방을 깨끗히 치웠다.","answer":"X","fix":"깨끗이","explain":"'깨끗이'는 '깨끗하다'의 어간에 '-이'가 붙은 부사입니다. '깨끗히'로 적지 않습니다.","example":"방을 깨끗이 치웠다."},{"id":"ox-86","tag":"깨끗이","type":"ox","text":"방을 깨끗이 치웠다.","answer":"O","fix":"","explain":"'깨끗이'는 '깨끗하다'의 어간에 '-이'가 붙은 부사입니다. '깨끗히'로 적지 않습니다.","example":"방을 깨끗이 치웠다."},{"id":"ox-87","tag":"틀림없이","type":"ox","text":"그건 틀림없히 사실이다.","answer":"X","fix":"틀림없이","explain":"'틀림없이'는 '없-'에 '-이'가 붙은 부사입니다. '틀림없히'로 적지 않습니다.","example":"그건 틀림없이 사실이다."},{"id":"ox-88","tag":"틀림없이","type":"ox","text":"그건 틀림없이 사실이다.","answer":"O","fix":"","explain":"'틀림없이'는 '없-'에 '-이'가 붙은 부사입니다. '틀림없히'로 적지 않습니다.","example":"그건 틀림없이 사실이다."},{"id":"ox-89","tag":"일일이","type":"ox","text":"일을 일일히 챙겼다.","answer":"X","fix":"일일이","explain":"'일일이(一一-)'는 '하나하나'의 뜻을 지닌 부사로 '일일이'로 적습니다.","example":"하나하나 일일이 확인했다."},{"id":"ox-90","tag":"일일이","type":"ox","text":"일을 일일이 챙겼다.","answer":"O","fix":"","explain":"'일일이(一一-)'는 '하나하나'의 뜻을 지닌 부사로 '일일이'로 적습니다.","example":"하나하나 일일이 확인했다."},{"id":"ox-91","tag":"감동적","type":"ox","text":"그 영화는 정말 감동적이였다.","answer":"X","fix":"감동적이었다","explain":"'감동적'은 명사이므로 서술격 조사 '이-'가 붙어 '감동적이었다'가 됩니다.","example":"그 영화는 감동적이었다."},{"id":"ox-92","tag":"감동적","type":"ox","text":"그 영화는 정말 감동적이었다.","answer":"O","fix":"","explain":"'감동적'은 명사이므로 서술격 조사 '이-'가 붙어 '감동적이었다'가 됩니다.","example":"그 영화는 감동적이었다."},{"id":"ox-93","tag":"무릅쓰다","type":"ox","text":"추운 날씨를 무릎쓰고 아침 등산을 나섰다.","answer":"X","fix":"무릅쓰고","explain":"'무릅쓰다'는 어려움이나 고통을 이겨 내고 억지로라도 하는 것을 뜻합니다. '무릎'과 소리가 비슷해 '무릎쓰다'로 적기 쉽지만, 바른 표기는 '무릅쓰다'입니다.","example":"비를 무릅쓰고 우산 없이 뛰어갔다. / 추위를 무릅쓰고 아침 운동을 나갔다."},{"id":"ox-94","tag":"무릅쓰다","type":"ox","text":"비를 무릅쓰고 아이를 데리러 갔다.","answer":"O","fix":"","explain":"어려움을 이겨 내고 나아간다는 뜻의 '무릅쓰다'를 써서 '무릅쓰고'로 적는 것이 맞습니다. '무릎쓰고'는 잘못된 표기입니다.","example":"눈보라를 무릅쓰고 산을 넘었다. / 비를 무릅쓰고 뛰어갔다."},{"id":"ox-95","tag":"뵙다","type":"ox","text":"다음 주에 시간을 내어 찾아 뵈겠습니다.","answer":"X","fix":"찾아뵙겠습니다","explain":"웃어른을 만나 뵌다는 뜻으로는 '뵙다'를 써서 '뵙겠습니다'로 적습니다. '뵈-'에 '-겠-'이 바로 붙은 '뵈겠습니다'는 잘못된 표기입니다.","example":"조만간 찾아뵙겠습니다. / 선생님을 오랜만에 뵙겠습니다."},{"id":"ox-96","tag":"뵙다","type":"ox","text":"오랜만에 은사님을 찾아뵙겠습니다.","answer":"O","fix":"","explain":"'뵙다'에 '-겠습니다'가 붙은 '뵙겠습니다'가 바른 표기입니다. 말할 때는 편해도 글로 쓸 때는 '봽겠습니다', '뵈겠습니다'로 적지 않습니다.","example":"내일 다시 찾아뵙겠습니다. / 시간 내어 찾아뵙겠습니다."},{"id":"ox-97","tag":"지양/지향","type":"ox","text":"무리한 사업 확장은 지향하고 내실을 다져야 한다.","answer":"X","fix":"지양하고","explain":"'지양'은 피하거나 하지 않는 것, '지향'은 어떤 목표로 삼는 것을 뜻합니다. 무리한 확장은 피해야 하므로 '지양하고'로 적어야 합니다.","example":"과시를 지양하고 실속을 챙기자. / 합리적 소비를 지향한다."},{"id":"ox-98","tag":"지양/지향","type":"ox","text":"과도한 경쟁을 지양하고 서로 돕는 분위기를 만들자.","answer":"O","fix":"","explain":"경쟁을 피한다는 문맥이므로 '지양'이 알맞습니다. '지향'은 ~을 목표로 한다는 뜻이어서 이 문장에는 어울리지 않습니다.","example":"과도한 경쟁을 지양해야 한다. / 우리는 더 나은 사회를 지향한다."},{"id":"ox-99","tag":"늘리다/늘이다","type":"ox","text":"올해는 회원 수를 늘였다.","answer":"X","fix":"늘렸다","explain":"'늘이다'는 고무줄이나 엿가락처럼 본래보다 더 길게 늘어나는 물체에 쓰는 말입니다. 수나 분량, 시간, 넓이는 '늘리다'로 써야 하므로 '회원 수를 늘렸다'로 적습니다. 한글 맞춤법 제57항에서 잘못 쓰기 쉬운 말로 따로 다루는 짝입니다.","example":"회원 수를 두 배로 늘렸다. / 고무줄을 길게 늘였다."},{"id":"ox-100","tag":"늘리다/늘이다","type":"ox","text":"운동 시간을 조금씩 늘렸다.","answer":"O","fix":"","explain":"시간이나 기간은 '늘리다'의 대상입니다. '운동 시간을 늘리다'처럼 쓰고, 고무줄이나 엿가락처럼 탄력 있게 길게 늘어나는 물체에만 '늘이다'를 씁니다. 그래서 이 문장은 '늘렸다'가 바릅니다.","example":"운동 시간을 조금씩 늘렸다. / 엿가락을 길게 늘였다."},{"id":"ox-101","tag":"들르다/들리다","type":"ox","text":"퇴근길에 편의점에 들렸다가 집에 갔다.","answer":"X","fix":"들렀다가","explain":"지나는 길에 잠깐 머무르는 일은 '들르다'로 씁니다. 어간 '들르-'에 '-어'가 붙으면 'ㅡ'가 탈락해 '들러', '들렀다'가 되므로 '들렀다가'로 적습니다. '들리다'는 '소리가 들리다'처럼 듣다의 피동으로 쓸 때의 말입니다.","example":"은행에 들렀다가 마트에 갔다. / 밖에서 발소리가 들렸다."},{"id":"ox-102","tag":"들르다/들리다","type":"ox","text":"은행에 들렀다가 마트에서 장을 봤다.","answer":"O","fix":"","explain":"길에 잠깐 들른다는 뜻으로는 '들르다'를 써서 '들렀다'로 활용합니다. '들렸다'로 적으면 '듣다'의 피동인 '들리다'를 쓴 꼴이 되어 뜻이 달라집니다.","example":"은행에 들렀다가 마트에 갔다. / 창밖에서 웃음소리가 들렸다."},{"id":"ox-103","tag":"담그다/담구다","type":"ox","text":"어머니가 김치를 담궜다.","answer":"X","fix":"담갔다","explain":"표준어는 '담그다'이고 '담구다'는 잘못된 표기입니다. 모음으로 시작하는 어미가 붙으면 어간의 'ㅡ'가 탈락해 '담가', '담갔다'로 활용합니다(한글 맞춤법 제18항). '잠그다'도 '잠가, 잠갔다'로 쓰는 것과 같습니다.","example":"김치를 담갔다. / 더운물에 몸을 담갔다."},{"id":"ox-104","tag":"담그다/담구다","type":"ox","text":"할머니가 겨울 내내 먹을 김치를 담갔다.","answer":"O","fix":"","explain":"'담그다'의 어간 '담그-'에서 'ㅡ'가 줄고 '-았-'이 붙어 '담갔다'가 되었습니다. 기본형이 '담구다'인 줄 알고 '담궜다'로 적기 쉬우니 주의해야 합니다.","example":"겨울 내내 먹을 김치를 담갔다. / 장을 담가 이웃에 나눠 주었다."},{"id":"ox-105","tag":"개수/갯수","type":"ox","text":"사과 갯수를 하나씩 세어 보았다.","answer":"X","fix":"개수를","explain":"'개수(個數)'는 한자어 '개(個)'와 '수(數)'가 합쳐진 한자어라 사이시옷을 적지 않습니다. 발음이 [개쑤]로 나더라도 '개수'로 적습니다. 사이시옷이 붙는 두 음절 한자어는 '곳간, 셋방, 숫자, 찻간, 툇간, 횟수' 여섯 개뿐이라 '갯수'는 잘못된 표기입니다.","example":"사과 개수를 하나씩 세어 보았다. / 참석자 개수를 확인했다."},{"id":"ox-106","tag":"개수/갯수","type":"ox","text":"사과 개수를 하나씩 세어 보았다.","answer":"O","fix":"","explain":"'개수'는 한자어 '개(個)'와 '수(數)'가 합쳐진 말이라 한글 맞춤법 제30항에 따라 사이시옷을 적지 않습니다. 발음이 [개쑤]로 들려도 '개수'로 적고, '갯수'는 잘못된 표기입니다.","example":"사과 개수를 하나씩 세어 보았다. / 참석자 개수를 확인했다."},{"id":"ox-107","tag":"뒤처지다/뒤쳐지다","type":"ox","text":"준비가 늦어 남들보다 뒤쳐졌다.","answer":"X","fix":"뒤처졌다","explain":"어떤 수준이나 대열에 들지 못하고 뒤로 남는 것은 '뒤처지다'로 씁니다. '뒤쳐지다'는 물건이 뒤집혀 젖혀진다는 뜻의 다른 말이므로 여기에는 '뒤처졌다'를 써야 합니다.","example":"준비가 늦어 남들보다 뒤처졌다. / 바람에 현수막이 뒤쳐졌다."},{"id":"ox-108","tag":"뒤처지다/뒤쳐지다","type":"ox","text":"준비가 늦어 남들보다 뒤처졌다.","answer":"O","fix":"","explain":"'뒤처지다'는 뒤로 처져 남거나 다른 사람보다 못하다는 뜻입니다. '뒤쳐지다'는 물건이 뒤집혀 젖혀질 때 쓰는 말이므로 '뒤처졌다'가 바릅니다.","example":"준비가 늦어 남들보다 뒤처졌다. / 바람에 현수막이 뒤쳐졌다."},{"id":"ox-109","tag":"헤매다/헤메다","type":"ox","text":"길을 잃고 한참을 헤메고 다녔다.","answer":"X","fix":"헤매고","explain":"어디로 가야 할지 몰라 이리저리 돌아다니는 것은 '헤매다'입니다. '헤메다'는 잘못된 표기이며, 어간 '헤매-'에 어미가 바로 붙어 '헤매고', '헤맸다'로 씁니다.","example":"길을 잃고 한참을 헤매고 다녔다. / 지하철역에서 출구를 찾느라 헤맸다."},{"id":"ox-110","tag":"헤매다/헤메다","type":"ox","text":"길을 잃고 한참을 헤매고 다녔다.","answer":"O","fix":"","explain":"표준어는 '헤매다'입니다. 어간 '헤매-' 뒤에는 어미가 바로 붙어 '헤매고', '헤매는', '헤맸다'로 활용합니다. '헤메다'나 '헤매이다'는 표준어가 아닙니다.","example":"길을 잃고 한참을 헤매고 다녔다. / 지하철역에서 출구를 찾느라 헤맸다."}],"choice":[{"id":"ch-01","tag":"설거지","type":"choice","prompt":"다음 중 맞춤법이 올바른 것은?","options":["설겆이","설거지","설겅이","설걱이"],"answer":1,"explain":"표준어는 '설거지'입니다. '설겆이'는 잘못된 표기입니다.","example":"밥을 먹고 설거지를 했다."},{"id":"ch-02","tag":"며칠","type":"choice","prompt":"다음 중 맞춤법이 올바른 것은?","options":["몇일","며칠","멧칠","몇일간"],"answer":1,"explain":"'몇'과 '일(日)'이 결합한 것처럼 보이지만 실제 발음이 [며칠]이므로 '며칠'로 적습니다.","example":"오늘이 며칠이지?"},{"id":"ch-03","tag":"금세","type":"choice","prompt":"시간이 ( ) 지났다.","options":["금새","금세","금쇄","금서"],"answer":1,"explain":"'금세'는 '금시에'가 줄어든 말입니다. '금새'는 물건값이나 시세를 뜻하는 다른 말입니다.","example":"금세 다 먹었다."},{"id":"ch-04","tag":"어이없다","type":"choice","prompt":"다음 중 맞는 문장은?","options":["그건 어의없는 말이다.","그건 어이없는 말이다.","그건 어의업는 말이다.","그건 어이업는 말이다."],"answer":1,"explain":"표준어는 '어이없다'입니다. '어의'는 '말의 뜻'이나 '임금의 의원'을 뜻하는 다른 말입니다.","example":"너무 어이없어서 말이 안 나왔다."},{"id":"ch-05","tag":"희한하다","type":"choice","prompt":"다음 중 맞는 문장은?","options":["그는 희안한 재주가 있다.","그는 희한한 재주가 있다.","그는 히한한 재주가 있다.","그는 희헌한 재주가 있다."],"answer":1,"explain":"표준어는 '희한하다(稀罕-)'입니다. '안(安)'과는 관계가 없는 말입니다.","example":"정말 희한한 일이 다 있다."},{"id":"ch-06","tag":"오랜만","type":"choice","prompt":"( ) 친구를 만났다.","options":["오랫만에","오랜만에","오래만에","오랫만"],"answer":1,"explain":"'오랜만'은 '오래간만'이 줄어든 말이므로 '오랜만에'로 적습니다.","example":"오랜만에 고향에 갔다."},{"id":"ch-07","tag":"역할","type":"choice","prompt":"그는 자기 ( )을 다했다.","options":["역활","역할","역화","역확"],"answer":1,"explain":"한자 '役割'을 소리 나는 대로 적은 말이 '역할'입니다.","example":"제 역할을 다했다."},{"id":"ch-08","tag":"되/돼","type":"choice","prompt":"이제 먹어도 ( ).","options":["되요","돼요","됬요","되여요"],"answer":1,"explain":"'되어요'가 줄어 '돼요'가 됩니다. '되-'에 '-어요'가 붙은 형태입니다.","example":"이거 먹어도 돼요?"},{"id":"ch-09","tag":"안/않","type":"choice","prompt":"다음 중 맞는 문장은?","options":["그렇게 하면 안 되.","그렇게 하면 안 돼.","그렇게 하면 안 되요.","그렇게 하면 안 됬어."],"answer":1,"explain":"'안'은 '아니'의 준말로 뒤에 '돼'가 오고, '않'은 '아니하-'의 준말로 뒤에 '-다, -고' 같은 어미가 옵니다.","example":"그건 안 돼. / 그는 오지 않았다."},{"id":"ch-10","tag":"낫다/낳다","type":"choice","prompt":"감기가 드디어 ( ).","options":["낳았다","나았다","낫았다","낮았다"],"answer":1,"explain":"병이 회복될 때는 '낫다'를 써서 '나았다'로 적습니다.","example":"감기가 다 나았다."},{"id":"ch-11","tag":"맞히다","type":"choice","prompt":"시험 정답을 모두 ( ).","options":["맞추었다","맞혔다","마췄다","맞췄다"],"answer":1,"explain":"답이 맞았는지 가릴 때는 '맞히다'를 써서 '맞혔다'로 적습니다.","example":"정답을 맞히다 / 옷을 맞추다"},{"id":"ch-12","tag":"틀리다/다르다","type":"choice","prompt":"약속 장소가 ( ).","options":["틀려요","달라요","틀리어요","다르어요"],"answer":1,"explain":"'틀리다'는 '맞다'의 반대말, '다르다'는 '같다'의 반대말입니다. 장소가 같지 않으므로 '달라요'가 맞습니다.","example":"내 생각과 달라요."},{"id":"ch-13","tag":"찌개","type":"choice","prompt":"( )를 끓였다.","options":["김치찌게","김치찌개","김치찌거","김치지게"],"answer":1,"explain":"표준어는 '찌개'입니다. '찌게'는 잘못된 표기입니다.","example":"김치찌개가 얼큰하다."},{"id":"ch-14","tag":"떡볶이","type":"choice","prompt":"분식집에서 ( )를 먹었다.","options":["떡복이","떡볶이","떡볶기","떡보끼"],"answer":1,"explain":"표준어는 '떡볶이'입니다. 떡을 '볶아' 만든 음식이므로 '볶이'로 적습니다.","example":"분식집에서 떡볶이를 먹었다."},{"id":"ch-15","tag":"육개장","type":"choice","prompt":"점심으로 ( )을 시켰다.","options":["육계장","육개장","육게장","육개상"],"answer":1,"explain":"표준어는 '육개장'입니다. 쇠고기를 넣고 끓인 '개장(국)'이라는 뜻에서 비롯된 말입니다.","example":"육개장 한 그릇 주세요."},{"id":"ch-16","tag":"띄어쓰기","type":"choice","prompt":"다음 중 띄어쓰기가 올바른 문장은?","options":["그 일은 내가 할수 있다.","그 일은 내가 할 수 있다.","그 일은 내가 할수있다.","그 일은 내가 할 수있다."],"answer":1,"explain":"'수'는 의존 명사이므로 앞말과 띄어 '할 수 있다'로 적습니다.","example":"너도 할 수 있어."},{"id":"ch-17","tag":"어떡해","type":"choice","prompt":"나 이제 ( ).","options":["어떡해","어떻해","어떠케","어떡게"],"answer":0,"explain":"'어떡해'는 '어떻게 해'가 줄어든 말입니다. '어떻해'라는 형태는 없습니다.","example":"나 이제 어떡해?"},{"id":"ch-18","tag":"왠지","type":"choice","prompt":"( ) 오늘은 기분이 좋다.","options":["웬지","왠지","왠즈","웬즈"],"answer":1,"explain":"'왠지'는 '왜인지'가 줄어든 말입니다.","example":"왠지 기분이 좋다."},{"id":"ch-19","tag":"웬일","type":"choice","prompt":"( ) 사람이 찾아왔다.","options":["왠","웬","왜인","웨인"],"answer":1,"explain":"'웬'은 '어떤'의 뜻을 지닌 관형사로 '웬 사람', '웬일'처럼 씁니다.","example":"웬 사람이 왔어?"},{"id":"ch-20","tag":"띄어쓰기","type":"choice","prompt":"사과 ( ) 주세요.","options":["몇개","몇 개","몃 개","몇게"],"answer":1,"explain":"'몇'은 관형사, '개'는 의존 명사이므로 '몇 개'처럼 띄어 씁니다.","example":"사과 몇 개만 주세요."},{"id":"ch-21","tag":"밖에","type":"choice","prompt":"다음 중 맞는 문장은?","options":["나는 너 밖에 없다.","나는 너밖에 없다.","나는 너방에 없다.","나는 너밧에 없다."],"answer":1,"explain":"'밖에'는 조사이므로 앞말에 붙여 '너밖에'로 적습니다.","example":"이제 너밖에 없다."},{"id":"ch-22","tag":"할게요","type":"choice","prompt":"제가 ( ).","options":["할께요","할게요","하께요","할게오"],"answer":1,"explain":"어미 '-ㄹ게'는 '께'가 아니라 '게'로 적습니다.","example":"제가 먼저 할게요."},{"id":"ch-23","tag":"쩨쩨하다","type":"choice","prompt":"그는 인심이 ( ).","options":["째째하다","쩨쩨하다","쩨쩨한다","째째한다"],"answer":1,"explain":"표준어는 '쩨쩨하다'입니다. '째째하다'는 잘못된 표기입니다.","example":"인심이 쩨쩨하다."},{"id":"ch-24","tag":"알맞은","type":"choice","prompt":"( ) 표현을 골라 주세요.","options":["알맞는","알맞은","알맞언","알맞헌"],"answer":1,"explain":"'알맞다'는 형용사이므로 관형형은 '알맞은'입니다.","example":"알맞은 답을 고르세요."},{"id":"ch-25","tag":"든지/던지","type":"choice","prompt":"네가 무엇을 ( ) 마음대로 해라.","options":["하던지","하든지","하던이","하든히"],"answer":1,"explain":"'든지'는 선택의 뜻이고, '던지'는 과거의 일을 회상할 때 씁니다.","example":"가든지 말든지 네 마음이다."},{"id":"ch-26","tag":"이에요/예요","type":"choice","prompt":"저는 ( ).","options":["학생예요","학생이에요","학생에요","학생이예요"],"answer":1,"explain":"받침이 있는 말 뒤에는 '이에요'를 씁니다. '학생'에는 받침이 있습니다.","example":"저는 학생이에요. / 저는 의사예요."},{"id":"ch-27","tag":"로서/로써","type":"choice","prompt":"다음 중 맞는 문장은?","options":["그는 학생으로써 성실하다.","그는 학생으로서 성실하다.","그는 학생으로서써 성실하다.","그는 학생으므로서 성실하다."],"answer":1,"explain":"'로서'는 자격이나 신분을, '로써'는 수단이나 재료를 나타냅니다.","example":"부모로서 해야 할 일 / 이것은 물로써 만든 것이다."},{"id":"ch-28","tag":"잊다/잃다","type":"choice","prompt":"그 약속은 이미 ( ).","options":["잃어버렸다","잊어버렸다","잊어바렸다","잃어바렸다"],"answer":1,"explain":"'잊다'는 기억이 사라질 때, '잃다'는 가지고 있던 것을 잃을 때 씁니다.","example":"약속을 잊어버렸다. / 지갑을 잃어버렸다."},{"id":"ch-29","tag":"쫓다","type":"choice","prompt":"그의 뒤를 ( ).","options":["쫒아갔다","쫓아갔다","쫏아갔다","쫗아갔다"],"answer":1,"explain":"표준어는 '쫓다'입니다. '쫒다'는 잘못된 표기입니다.","example":"경찰이 범인을 쫓아갔다."},{"id":"ch-30","tag":"바뀌다","type":"choice","prompt":"계획이 많이 ( ).","options":["바꼈다","바뀌었다","바뀌엇다","바뀌었따"],"answer":1,"explain":"'바뀌다'의 활용형은 '바뀌었다'입니다. '바꼈다'는 잘못된 형태입니다.","example":"일정이 바뀌었다."},{"id":"ch-31","tag":"됐다","type":"choice","prompt":"결국 일이 잘 ( ).","options":["됬다","됐다","되였다","됫다"],"answer":1,"explain":"'됐다'는 '되었다'가 줄어든 말입니다. '됬다'는 쓰지 않습니다.","example":"일이 잘 됐다."},{"id":"ch-32","tag":"웬만하면","type":"choice","prompt":"( ) 참아라.","options":["왠만하면","웬만하면","왠만하먼","웬만하먼"],"answer":1,"explain":"'웬만하면'은 '웬만하다'의 활용형입니다.","example":"웬만하면 한 번만 봐줘."},{"id":"ch-33","tag":"무릅쓰다","type":"choice","prompt":"추위를 ( ) 아침 운동을 나갔다.","options":["무릅쓰고","무릎쓰고","무릅쓰구","무릎쓰구"],"answer":0,"explain":"어려움을 이겨 낸다는 뜻의 낱말은 '무릅쓰다'입니다. '무릎'과 발음이 비슷해 헷갈리지만 '무릅쓰고'로 적습니다.","example":"추위를 무릅쓰고 아침 운동을 나갔다."},{"id":"ch-34","tag":"뵙다","type":"choice","prompt":"웃어른께 인사할 때 바른 표현은?","options":["찾아뵙겠습니다","찾아뵈겠습니다","찾아봽겠습니다","찾아뵙겟습니다"],"answer":0,"explain":"'뵙다'에 '-겠습니다'를 붙여 '뵙겠습니다'로 적습니다. '뵈겠습니다'는 '뵈-' 뒤에 '-겠-'이 바로 붙은 잘못된 표기입니다.","example":"선생님, 오랜만에 찾아뵙겠습니다."},{"id":"ch-35","tag":"지양/지향","type":"choice","prompt":"과도한 경쟁을 ( ).","options":["지양해야 한다","지향해야 한다","지연해야 한다","지원해야 한다"],"answer":0,"explain":"'지양'은 피한다는 뜻, '지향'은 목표로 삼는다는 뜻입니다. 경쟁을 피한다는 문맥이므로 '지양'이 알맞습니다.","example":"과도한 경쟁을 지양하고 협력해야 한다."},{"id":"ch-36","tag":"띄어쓰기","type":"choice","prompt":"내일 뭐 ( )?","options":["할 거야","할거야","할 꺼야","할꺼야"],"answer":0,"explain":"'거'는 '것'을 구어로 줄인 의존 명사이므로 앞말과 띄어 '할 거야'로 적습니다. 소리 나는 대로 '꺼'로 적지 않습니다.","example":"주말에 뭐 할 거야? / 나는 집에서 쉴 거야."},{"id":"ch-37","tag":"늘리다/늘이다","type":"choice","prompt":"다음 중 맞는 문장은?","options":["회원 수를 늘였다.","시간을 늘였다.","수입을 늘렸다.","주차장을 늘였다."],"answer":2,"explain":"수·분량·시간·넓이는 '늘리다'로 써서 '늘렸다'로 활용합니다. '늘이다'는 고무줄처럼 본래보다 더 길게 늘어나는 물체에 쓰는 말이므로 수나 시간에 붙이면 틀립니다.","example":"수입을 늘렸다. / 주차장을 늘렸다. / 고무줄을 늘였다."},{"id":"ch-38","tag":"들르다/들리다","type":"choice","prompt":"다음 중 맞는 문장은?","options":["가는 길에 약국에 들렀다.","가는 길에 약국에 들렸다.","밖에서 발소리가 들렀다.","신나는 노래가 들렀다."],"answer":0,"explain":"지나는 길에 잠깐 머무를 때는 '들르다'를 써서 '들렀다'로 활용합니다. '들리다'는 '듣다'의 피동이라 '소리가 들렸다'처럼 소리가 귀에 들어올 때만 씁니다.","example":"가는 길에 약국에 들렀다. / 밖에서 발소리가 들렸다."},{"id":"ch-39","tag":"담그다/담구다","type":"choice","prompt":"김치를 ( ).","options":["담갔다","담궜다","담구었다","담그었다"],"answer":0,"explain":"'담그다'는 모음 어미가 붙으면 어간의 'ㅡ'가 탈락해 '담가', '담갔다'로 활용합니다. '담구다'는 잘못된 표기이고, '담그었다' 역시 '담갔다'로 적어야 합니다.","example":"김치를 담갔다. / 물에 손을 담갔다."},{"id":"ch-40","tag":"설레다","type":"choice","prompt":"그날의 ( )을 아직도 기억한다.","options":["설렘","설레임","설램","설레움"],"answer":0,"explain":"'설레다'의 명사형은 어간 '설레-'에 명사형 어미 '-ㅁ'이 붙은 '설렘'입니다. '설레임'이나 '설레이다'는 표준어가 아니며, '설램'도 잘못된 표기입니다.","example":"첫 만남의 설렘을 기억한다. / 마음이 자꾸 설렌다."},{"id":"ch-41","tag":"개수/갯수","type":"choice","prompt":"사과 ( ) 세어 보았다.","options":["개수를","갯수를","개숫를","갯숫를"],"answer":0,"explain":"'개수'는 한자어 '개(個)'와 '수(數)'가 합쳐진 한자어라 사이시옷을 적지 않습니다. 발음이 [개쑤]로 나더라도 '개수'가 바른 표기입니다.","example":"사과 개수를 세어 보았다. / 회원 개수를 확인했다."},{"id":"ch-42","tag":"뒤처지다/뒤쳐지다","type":"choice","prompt":"노력하지 않으면 남들보다 ( ).","options":["뒤처진다","뒤쳐진다","뒤처짐다","뒤쳐짐다"],"answer":0,"explain":"수준이나 대열에 들지 못하고 뒤로 처지는 것은 '뒤처지다'로 씁니다. '뒤쳐지다'는 물건이 뒤집혀 젖혀진다는 뜻일 때만 쓰는 말입니다.","example":"노력하지 않으면 남들보다 뒤처진다. / 바람에 현수막이 뒤쳐졌다."},{"id":"ch-43","tag":"헤매다/헤메다","type":"choice","prompt":"낯선 동네에서 길을 ( ).","options":["헤맸다","헤멨다","헤메었다","헤매였다"],"answer":0,"explain":"표준어는 '헤매다'이고 '헤메다'는 잘못된 표기입니다. '헤매-'에 '-었-'이 붙어 '헤맸다'로 줄어들며, '헤매이다'처럼 '이'를 덧붙이지 않습니다.","example":"낯선 동네에서 길을 헤맸다. / 출구를 찾느라 한참 헤맸다."},{"id":"ch-44","tag":"메다/매다","type":"choice","prompt":"어깨에 가방을 ( ) 등교했다.","options":["메고","매고","메구","매구"],"answer":0,"explain":"'메다'는 가방이나 짐을 어깨에 걸칠 때, '매다'는 넥타이나 신발끈을 묶을 때 씁니다. 가방은 어깨에 '메는' 것이므로 '메고'가 맞습니다.","example":"가방을 메고 등교했다. / 넥타이를 매고 나갔다."}]}</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- data ---------------- */
+  var RAW = JSON.parse(document.getElementById('quiz-data').textContent);
+  var CIRCLED = ['①', '②', '③', '④'];
+  var STORE_KEY = 'mhb.v1';
+  var TIME_LIMIT = 60; // seconds
+
+  var Q = []
+    .concat(RAW.ox.map(function (q) {
+      return Object.assign({}, q, { kind: 'ox', options: ['O', 'X'], answerIndex: q.answer === 'O' ? 0 : 1 });
+    }))
+    .concat(RAW.choice.map(function (q) {
+      return Object.assign({}, q, { kind: 'choice', answerIndex: q.answer });
+    }));
+  var BY_ID = {};
+  Q.forEach(function (q) { BY_ID[q.id] = q; });
+
+  /* ---------------- storage ---------------- */
+  var DEFAULT_DB = { best: {}, wrong: {}, stats: { answered: 0, correct: 0 }, sound: true };
+
+  function loadDB() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DB));
+      var parsed = JSON.parse(raw);
+      return {
+        best: parsed.best || {},
+        wrong: parsed.wrong || {},
+        stats: parsed.stats || { answered: 0, correct: 0 },
+        sound: parsed.sound !== false
+      };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_DB));
+    }
+  }
+  function saveDB() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { /* private mode */ }
+  }
+  var db = loadDB();
+
+  /* ---------------- helpers ---------------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function fmt(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1900);
+  }
+
+  /* ---------------- sound ---------------- */
+  var actx = null;
+  function tone(freq, dur, type, vol, delay) {
+    if (!db.sound) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var t0 = actx.currentTime + (delay || 0);
+      var osc = actx.createOscillator();
+      var gain = actx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    } catch (e) { /* audio unavailable */ }
+  }
+  function sfx(kind) {
+    if (kind === 'ok') { tone(660, 0.12, 'sine', 0.05, 0); tone(990, 0.16, 'sine', 0.045, 0.09); }
+    else if (kind === 'no') { tone(196, 0.2, 'triangle', 0.05, 0); tone(147, 0.22, 'triangle', 0.04, 0.12); }
+    else if (kind === 'done') { tone(523, 0.14, 'sine', 0.05, 0); tone(659, 0.14, 'sine', 0.05, 0.11); tone(784, 0.22, 'sine', 0.05, 0.22); }
+  }
+
+  /* ---------------- screens ---------------- */
+  var screens = { home: $('#screen-home'), quiz: $('#screen-quiz'), result: $('#screen-result'), note: $('#screen-note') };
+  function show(name) {
+    Object.keys(screens).forEach(function (k) { screens[k].classList.toggle('active', k === name); });
+    if (name === 'home') renderHome();
+    if (name === 'note') renderNote();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- home ---------------- */
+  var BEST_LABEL = { ox: 'OX 퀴즈', choice: '4지선다', time: '타임어택', mix: '랜덤 믹스' };
+  function renderHome() {
+    $('#totalCount').textContent = Q.length;
+    $('#statSolved').textContent = fmt(db.stats.answered);
+    $('#statAccuracy').textContent = db.stats.answered ? Math.round(db.stats.correct / db.stats.answered * 100) + '%' : '—';
+    var noteCount = Object.keys(db.wrong).length;
+    $('#statWrong').textContent = noteCount;
+    $('#noteCount').textContent = noteCount;
+    $('#noteEmptyHint').textContent = noteCount
+      ? '틀린 문제만 모아 다시 풀어 보세요.'
+      : '아직 틀린 문제가 없어요. 한 판 해 볼까요?';
+    $$('[data-best]').forEach(function (el) {
+      var key = el.getAttribute('data-best');
+      var v = db.best[key];
+      if (v) { el.textContent = '최고 ' + fmt(v) + '점'; el.classList.add('has'); }
+      else { el.textContent = '기록 없음'; el.classList.remove('has'); }
+    });
+    syncSoundButton();
+  }
+
+  function syncSoundButton() {
+    var btn = $('#soundToggle');
+    btn.setAttribute('aria-pressed', db.sound ? 'true' : 'false');
+    btn.setAttribute('aria-label', db.sound ? '효과음 끄기' : '효과음 켜기');
+    $$('.wave', btn).forEach(function (p) { p.style.display = db.sound ? '' : 'none'; });
+    btn.style.color = db.sound ? '' : 'var(--ink-3)';
+  }
+
+  $('#soundToggle').addEventListener('click', function () {
+    db.sound = !db.sound;
+    saveDB();
+    syncSoundButton();
+    if (db.sound) tone(880, 0.1, 'sine', 0.04, 0);
+    toast(db.sound ? '효과음을 켰어요' : '효과음을 껐어요');
+  });
+
+  /* ---------------- round state ---------------- */
+  var S = {
+    mode: null, queue: [], idx: 0, score: 0, correct: 0, answered: 0,
+    combo: 0, maxCombo: 0, locked: false, records: [],
+    timerId: null, advanceId: null, timeUp: false, rafId: null, isReview: false
+  };
+  var MODE_INFO = {
+    ox: { label: 'OX 퀴즈', total: 10 },
+    choice: { label: '4지선다', total: 10 },
+    time: { label: '타임어택', total: 0 },
+    mix: { label: '랜덤 믹스', total: 12 },
+    review: { label: '오답 복습', total: 0 }
+  };
+
+  function poolFor(mode) {
+    if (mode === 'ox') return Q.filter(function (q) { return q.kind === 'ox'; });
+    if (mode === 'choice') return Q.filter(function (q) { return q.kind === 'choice'; });
+    if (mode === 'review') {
+      return Object.keys(db.wrong).map(function (id) { return BY_ID[id]; }).filter(Boolean);
+    }
+    return Q.slice();
+  }
+
+  // Pick questions with distinct tags so a round never shows both twins of a pair.
+  function sampleByTag(pool, n) {
+    var groups = {};
+    pool.forEach(function (q) {
+      var t = q.tag || q.id;
+      (groups[t] = groups[t] || []).push(q);
+    });
+    var tags = shuffle(Object.keys(groups));
+    var out = [];
+    tags.forEach(function (t) {
+      if (out.length >= n) return;
+      out.push(pick(groups[t]));
+    });
+    if (out.length < n) {
+      var rest = shuffle(pool.filter(function (q) { return out.indexOf(q) === -1; }));
+      for (var i = 0; i < rest.length && out.length < n; i++) out.push(rest[i]);
+    }
+    return shuffle(out).slice(0, n);
+  }
+
+  /* ---------------- start ---------------- */
+  $$('.mode-card').forEach(function (btn) {
+    btn.addEventListener('click', function () { startRound(btn.getAttribute('data-mode')); });
+  });
+  $('#openNote').addEventListener('click', function () { show('note'); });
+
+  function startRound(mode, onlyIds) {
+    var pool = (onlyIds && onlyIds.length)
+      ? onlyIds.map(function (id) { return BY_ID[id]; }).filter(Boolean)
+      : poolFor(mode);
+    if (mode === 'review' && pool.length === 0) {
+      toast('오답 노트가 비어 있어요');
+      show('home');
+      return;
+    }
+    S.mode = mode;
+    S.isReview = mode === 'review';
+    S.queue = (mode === 'time') ? shuffle(Q.slice()) : sampleByTag(pool, mode === 'review' ? pool.length : (MODE_INFO[mode].total || 10));
+    S.idx = 0; S.score = 0; S.correct = 0; S.answered = 0; S.combo = 0; S.maxCombo = 0;
+    S.locked = false; S.records = []; S.timeUp = false; S.wrongIds = [];
+    clearInterval(S.timerId); clearTimeout(S.advanceId); S.timerId = null;
+    screens.quiz.classList.toggle('time-mode', mode === 'time');
+    $('#timerWrap').hidden = mode !== 'time';
+    $('#comboTag').hidden = mode !== 'time';
+    $('#timerWrap').classList.remove('low');
+    if (mode === 'time') startTimer();
+    show('quiz');
+    renderQuestion();
+    sfx('ok');
+  }
+
+  /* ---------------- timer ---------------- */
+  function startTimer() {
+    var t0 = performance.now();
+    $('#timerBar').style.width = '100%';
+    $('#timerText').textContent = TIME_LIMIT;
+    S.timerId = setInterval(function () {
+      var left = Math.max(0, TIME_LIMIT * 1000 - (performance.now() - t0));
+      var pct = left / (TIME_LIMIT * 1000) * 100;
+      $('#timerBar').style.width = pct.toFixed(2) + '%';
+      $('#timerText').textContent = Math.ceil(left / 1000);
+      $('#timerWrap').classList.toggle('low', left <= 10000);
+      if (left <= 0) {
+        clearInterval(S.timerId); S.timerId = null; S.timeUp = true;
+        finish();
+      }
+    }, 100);
+  }
+
+  /* ---------------- question ---------------- */
+  function current() { return S.queue[S.idx]; }
+
+  function renderQuestion() {
+    var q = current();
+    if (!q) { finish(); return; }
+    S.locked = false;
+    try {
+      if (typeof window.scrollY === 'number' && window.scrollY > 60) window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) { /* ignore */ }
+    var fb = $('#feedback');
+    fb.hidden = true;
+    fb.className = 'feedback';
+    $('#quizBody').classList.remove('shake');
+    $('#nextBtn').hidden = false;
+
+    var total = (S.mode === 'time') ? 0 : S.queue.length;
+    var pct = total ? Math.round((S.idx / total) * 100) : 0;
+    $('#progressBar').style.width = pct + '%';
+    $('#progressBar').parentNode.setAttribute('aria-valuenow', String(pct));
+    $('#progressLabel').textContent = total ? (S.idx + 1) + ' / ' + total : '자유 출제';
+    $('#scoreValue').textContent = fmt(S.score);
+
+    $('#qTag').textContent = q.tag || (q.kind === 'ox' ? 'OX' : '4지선다');
+    $('#qType').textContent = q.kind === 'ox' ? 'OX 퀴즈' : '4지선다';
+    $('#qGuide').textContent = q.kind === 'ox'
+      ? '문장의 표기가 맞으면 O, 틀리면 X를 눌러 주세요.'
+      : '가장 알맞은 답을 하나 골라 주세요.';
+    $('#questionText').textContent = q.kind === 'ox' ? q.text : q.prompt;
+
+    renderAnswers(q);
+    renderCombo();
+  }
+
+  function renderAnswers(q) {
+    var wrap = $('#answers');
+    wrap.innerHTML = '';
+    wrap.className = 'answers ' + (q.kind === 'ox' ? 'ox' : 'options');
+    if (q.kind === 'ox') {
+      [['O', '맞아요'], ['X', '틀려요']].forEach(function (pair, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ox-btn';
+        b.setAttribute('data-i', String(i));
+        b.setAttribute('aria-label', pair[1] + ' (' + pair[0] + ')');
+        var g = document.createElement('span');
+        g.className = 'ox-glyph'; g.textContent = pair[0];
+        var l = document.createElement('span');
+        l.className = 'ox-label'; l.textContent = pair[1];
+        b.appendChild(g); b.appendChild(l);
+        b.addEventListener('click', function () { answer(i); });
+        wrap.appendChild(b);
+      });
+    } else {
+      q.options.forEach(function (opt, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt';
+        b.setAttribute('data-i', String(i));
+        var n = document.createElement('span');
+        n.className = 'opt-num'; n.textContent = CIRCLED[i];
+        var t = document.createElement('span');
+        t.className = 'opt-text'; t.textContent = opt;
+        b.appendChild(n); b.appendChild(t);
+        b.addEventListener('click', function () { answer(i); });
+        wrap.appendChild(b);
+      });
+    }
+  }
+
+  function renderCombo() {
+    var tag = $('#comboTag');
+    if (S.mode !== 'time') { tag.hidden = true; return; }
+    if (S.combo >= 2) {
+      tag.hidden = false;
+      $('#comboValue').textContent = S.combo;
+      $('#comboBonus').textContent = '+' + (Math.min(S.combo - 1, 5) * 20);
+      tag.classList.remove('pop2');
+      void tag.offsetWidth;
+      tag.classList.add('pop2');
+    } else {
+      tag.hidden = true;
+    }
+  }
+
+  /* ---------------- answering ---------------- */
+  function correctAnswerLabel(q) {
+    if (q.kind === 'ox') return q.answer === 'O' ? 'O (표기가 맞아요)' : 'X (표기가 틀려요)';
+    return CIRCLED[q.answerIndex] + ' ' + q.options[q.answerIndex];
+  }
+
+  function answer(i) {
+    if (S.locked || S.timeUp) return;
+    var q = current();
+    if (!q) return;
+    S.locked = true;
+    var ok = (i === q.answerIndex);
+    S.answered++;
+    db.stats.answered++;
+
+    var gained = 0;
+    if (ok) {
+      S.correct++;
+      db.stats.correct++;
+      S.combo++;
+      S.maxCombo = Math.max(S.maxCombo, S.combo);
+      gained = 100 + Math.min(S.combo - 1, 5) * 20;
+      S.score += gained;
+      if (S.isReview) {
+        if (db.wrong[q.id]) {
+          delete db.wrong[q.id];
+          toast('오답 노트에서 지웠어요');
+        }
+      }
+    } else {
+      if (S.combo >= 3) toast(S.combo + '콤보가 끊겼어요');
+      S.combo = 0;
+      var rec = db.wrong[q.id] || { count: 0, last: 0 };
+      db.wrong[q.id] = { count: rec.count + 1, last: Date.now() };
+    }
+    saveDB();
+    S.records.push({ id: q.id, picked: i, ok: ok });
+
+    // mark buttons
+    $$('#answers button').forEach(function (b) {
+      var bi = Number(b.getAttribute('data-i'));
+      if (bi === q.answerIndex) b.classList.add('correct');
+      else if (bi === i) b.classList.add('wrong');
+      else b.classList.add('dim');
+      b.disabled = true;
+    });
+
+    $('#scoreValue').textContent = fmt(S.score);
+    $('#scoreValue').classList.remove('pop');
+    void $('#scoreValue').offsetWidth;
+    $('#scoreValue').classList.add('pop');
+    renderCombo();
+    sfx(ok ? 'ok' : 'no');
+    if (!ok) {
+      $('#quizBody').classList.remove('shake');
+      void $('#quizBody').offsetWidth;
+      $('#quizBody').classList.add('shake');
+    }
+    showFeedback(q, i, ok, gained);
+  }
+
+  function firstSentence(text) {
+    var m = String(text).match(/^[^.!?]*[.!?]/);
+    return m ? m[0] : String(text);
+  }
+
+  function showFeedback(q, picked, ok, gained) {
+    var fb = $('#feedback');
+    fb.hidden = false;
+    fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+    $('#fbDot').textContent = ok ? '✓' : '✕';
+    $('#fbTitle').textContent = ok
+      ? pick(['정답이에요!', '맞았어요!', '딱 맞았어요!']) + (S.mode === 'time' && gained ? ' +' + gained : '')
+      : '아쉬워요, 이건 이렇게 써요';
+
+    var fixEl = $('#fbFix');
+    if (!ok) {
+      fixEl.hidden = false;
+      if (q.kind === 'ox') {
+        fixEl.innerHTML = '바른 표기 <b></b>';
+        fixEl.querySelector('b').textContent = q.answer === 'X' ? q.fix : q.text;
+      } else {
+        fixEl.innerHTML = '정답 <b></b>';
+        fixEl.querySelector('b').textContent = correctAnswerLabel(q);
+      }
+    } else if (q.kind === 'choice') {
+      fixEl.hidden = false;
+      fixEl.innerHTML = '정답 <b></b>';
+      fixEl.querySelector('b').textContent = correctAnswerLabel(q);
+    } else {
+      fixEl.hidden = true;
+      fixEl.innerHTML = '';
+    }
+
+    $('#fbExplain').textContent = (S.mode === 'time') ? firstSentence(q.explain) : q.explain;
+
+    // On a phone the panel can open below the fold; bring it into view once.
+    try {
+      if (typeof fb.getBoundingClientRect === 'function') {
+        var r = fb.getBoundingClientRect();
+        if (r.top > window.innerHeight - 80) fb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } catch (e) { /* older browsers */ }
+    var ex = $('#fbExample');
+    if (S.mode === 'time') { ex.hidden = true; ex.textContent = ''; }
+    else {
+      ex.hidden = false;
+      ex.innerHTML = '예) <b></b>';
+      ex.querySelector('b').textContent = q.example;
+    }
+
+    if (S.mode === 'time') {
+      $('#nextBtn').hidden = true;
+      clearTimeout(S.advanceId);
+      S.advanceId = setTimeout(function () {
+        if (!S.timeUp) next();
+      }, ok ? 1100 : 2100);
+    }
+  }
+
+  function next() {
+    clearTimeout(S.advanceId);
+    if (S.timeUp) return;
+    S.idx++;
+    if (S.mode === 'time') {
+      if (S.idx >= S.queue.length) { S.queue = shuffle(Q.slice()); S.idx = 0; }
+      renderQuestion();
+      return;
+    }
+    if (S.idx >= S.queue.length) { finish(); return; }
+    renderQuestion();
+  }
+
+  /* ---------------- finish / result ---------------- */
+  function grade(acc) {
+    if (acc >= 90) return { t: '맞춤법 달인', d: '틀릴 데가 없네요. 오늘의 우리말 지킴이예요!' };
+    if (acc >= 70) return { t: '제법 알아요', d: '조금만 더 다듬으면 완벽해요. 틀린 문제만 다시 보면 금방 올라가요.' };
+    if (acc >= 50) return { t: '절반은 왔어요', d: '헷갈리는 짝이 아직 남아 있어요. 오답 노트로 정리해 볼까요?' };
+    return { t: '연습이 필요해요', d: '괜찮아요. 틀린 문제부터 천천히 다시 보면 훨씬 쉬워져요.' };
+  }
+
+  function finish() {
+    clearInterval(S.timerId); clearTimeout(S.advanceId);
+    S.timerId = null;
+    $('#timerWrap').hidden = true;
+    var acc = S.answered ? Math.round(S.correct / S.answered * 100) : 0;
+    var isNew = false;
+    if (!S.isReview) {
+      var prev = db.best[S.mode] || 0;
+      isNew = S.score > prev;
+      if (isNew) db.best[S.mode] = S.score;
+      saveDB();
+    }
+    $('#resultMode').textContent = MODE_INFO[S.mode].label;
+    $('#resultScoreChip').textContent = fmt(S.score);
+    $('#resultAcc').textContent = String(acc);
+    $('#resultRing').style.setProperty('--p', String(acc));
+    var g = grade(acc);
+    $('#resultGrade').textContent = g.t;
+    $('#resultDesc').textContent = g.d;
+    $('#rCorrect').textContent = S.correct + '/' + S.answered;
+    $('#rCombo').textContent = String(S.maxCombo);
+    $('#rBest').textContent = S.isReview ? '—' : fmt(db.best[S.mode] || 0);
+    $('#newRecord').hidden = !isNew;
+
+    var wrongs = S.records.filter(function (r) { return !r.ok; });
+    var seen = {};
+    wrongs = wrongs.filter(function (r) { if (seen[r.id]) return false; seen[r.id] = true; return true; });
+    renderWrongList($('#wrongPreviewList'), wrongs, '이번 판에서는 모두 맞혔어요 🎉');
+    $('#wrongPreview').hidden = wrongs.length === 0;
+    S.wrongIds = wrongs.map(function (r) { return r.id; });
+    $('#resultReviewBtn').hidden = wrongs.length === 0;
+    $('#resultReviewBtn').textContent = '이번 판 틀린 문제 ' + wrongs.length + '개 복습하기';
+
+    show('result');
+    sfx('done');
+  }
+
+  function noteFixText(q) {
+    if (q.kind === 'ox') return q.answer === 'X' ? q.fix : q.text;
+    return CIRCLED[q.answerIndex] + ' ' + q.options[q.answerIndex];
+  }
+
+  function renderWrongList(container, records, emptyText) {
+    container.innerHTML = '';
+    if (!records.length) {
+      var p = document.createElement('p');
+      p.className = 'screen-sub';
+      p.style.margin = '4px 0 0';
+      p.textContent = emptyText;
+      container.appendChild(p);
+      return;
+    }
+    records.forEach(function (r) {
+      var q = BY_ID[r.id];
+      if (!q) return;
+      var d = document.createElement('details');
+      d.className = 'note-item';
+      var sum = document.createElement('summary');
+      var badge = document.createElement('span');
+      badge.className = 'badge'; badge.textContent = q.tag || q.kind;
+      var qtext = document.createElement('span');
+      qtext.className = 'note-q';
+      qtext.textContent = q.kind === 'ox' ? q.text : q.prompt;
+      var chev = document.createElement('span');
+      chev.className = 'chev'; chev.textContent = '▼';
+      sum.appendChild(badge); sum.appendChild(qtext); sum.appendChild(chev);
+      var body = document.createElement('div');
+      body.className = 'note-body';
+      var fix = document.createElement('p');
+      fix.className = 'note-fix';
+      fix.innerHTML = '바른 표기 <b></b>';
+      fix.querySelector('b').textContent = noteFixText(q);
+      var ex1 = document.createElement('p');
+      ex1.className = 'note-explain'; ex1.textContent = q.explain;
+      var ex2 = document.createElement('p');
+      ex2.className = 'note-example'; ex2.textContent = '예) ' + q.example;
+      body.appendChild(fix); body.appendChild(ex1); body.appendChild(ex2);
+      d.appendChild(sum); d.appendChild(body);
+      container.appendChild(d);
+    });
+  }
+
+  $('#nextBtn').addEventListener('click', next);
+  $('#retryBtn').addEventListener('click', function () { startRound(S.mode); });
+  $('#quitBtn').addEventListener('click', function () {
+    clearInterval(S.timerId); clearTimeout(S.advanceId);
+    toast('한 판을 그만뒀어요');
+    show('home');
+  });
+  $('#resultReviewBtn').addEventListener('click', function () {
+    if (S.wrongIds && S.wrongIds.length) startRound('review', S.wrongIds);
+    else startRound('review');
+  });
+
+  /* ---------------- notebook ---------------- */
+  function renderNote() {
+    var ids = Object.keys(db.wrong).sort(function (a, b) { return (db.wrong[b].last || 0) - (db.wrong[a].last || 0); });
+    var list = $('#noteList');
+    var empty = $('#noteEmpty');
+    var cta = $('#noteCta');
+    list.innerHTML = '';
+    $('#noteSub').textContent = ids.length
+      ? '틀린 문제는 여기에 모여요. 맞히면 자동으로 지워집니다.'
+      : '';
+    $('#clearNoteBtn').hidden = ids.length === 0;
+    resetClearBtn();
+    if (!ids.length) {
+      list.hidden = true; empty.hidden = false; cta.hidden = true;
+      return;
+    }
+    list.hidden = false; empty.hidden = true; cta.hidden = false;
+    ids.forEach(function (id) {
+      var q = BY_ID[id];
+      if (!q) return;
+      var rec = db.wrong[id] || { count: 1, last: 0 };
+      var d = document.createElement('details');
+      d.className = 'note-item';
+      var sum = document.createElement('summary');
+      var badge = document.createElement('span');
+      badge.className = 'badge'; badge.textContent = q.tag || q.kind;
+      var qtext = document.createElement('span');
+      qtext.className = 'note-q';
+      qtext.textContent = q.kind === 'ox' ? q.text : q.prompt;
+      var chev = document.createElement('span');
+      chev.className = 'chev'; chev.textContent = '▼';
+      sum.appendChild(badge); sum.appendChild(qtext); sum.appendChild(chev);
+
+      var body = document.createElement('div');
+      body.className = 'note-body';
+      var fix = document.createElement('p');
+      fix.className = 'note-fix';
+      fix.innerHTML = '바른 표기 <b></b>';
+      fix.querySelector('b').textContent = noteFixText(q);
+      var ex1 = document.createElement('p');
+      ex1.className = 'note-explain'; ex1.textContent = q.explain;
+      var ex2 = document.createElement('p');
+      ex2.className = 'note-example'; ex2.textContent = '예) ' + q.example;
+      var cnt = document.createElement('p');
+      cnt.className = 'note-count'; cnt.textContent = rec.count + '번 틀렸어요';
+      body.appendChild(fix); body.appendChild(ex1); body.appendChild(ex2); body.appendChild(cnt);
+      d.appendChild(sum); d.appendChild(body);
+      list.appendChild(d);
+    });
+    $('#reviewBtn').textContent = '오답 ' + ids.length + '개 다시 풀기';
+  }
+
+  var clearArmed = false;
+  var clearTimer = null;
+  function resetClearBtn() {
+    clearArmed = false;
+    clearTimeout(clearTimer);
+    var b = $('#clearNoteBtn');
+    b.textContent = '비우기';
+    b.classList.add('danger');
+  }
+  $('#clearNoteBtn').addEventListener('click', function () {
+    if (!clearArmed) {
+      clearArmed = true;
+      var b = $('#clearNoteBtn');
+      b.textContent = '한 번 더 누르면 비워요';
+      clearTimer = setTimeout(resetClearBtn, 3200);
+      return;
+    }
+    db.wrong = {};
+    saveDB();
+    resetClearBtn();
+    renderNote();
+    renderHome();
+    toast('오답 노트를 비웠어요');
+  });
+  $('#reviewBtn').addEventListener('click', function () { startRound('review'); });
+
+  $$('[data-action="home"]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      clearInterval(S.timerId); clearTimeout(S.advanceId); S.timerId = null;
+      show('home');
+    });
+  });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener('keydown', function (e) {
+    if (!screens.quiz.classList.contains('active')) return;
+    if (S.locked) {
+      if ((e.key === 'Enter' || e.key === ' ') && S.mode !== 'time') { e.preventDefault(); next(); }
+      return;
+    }
+    var q = current();
+    if (!q) return;
+    var k = e.key;
+    if (q.kind === 'ox') {
+      if (k === 'o' || k === 'O' || k === '1') { e.preventDefault(); answer(0); }
+      else if (k === 'x' || k === 'X' || k === '2') { e.preventDefault(); answer(1); }
+    } else if (k >= '1' && k <= '4') {
+      e.preventDefault(); answer(Number(k) - 1);
+    }
+  });
+
+  /* ---------------- PWA manifest ---------------- */
+  try {
+    var iconSvg = "data:image/svg+xml," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#3D5AFE'/><stop offset='1' stop-color='#7C4DFF'/></linearGradient></defs><rect width='512' height='512' rx='120' fill='url(#g)'/><text x='256' y='352' font-family='Apple SD Gothic Neo,Malgun Gothic,sans-serif' font-size='272' font-weight='800' fill='#fff' text-anchor='middle'>한</text></svg>"
+    );
+    var manifest = {
+      name: '맞춤법 한판', short_name: '맞춤법', description: '헷갈리는 우리말, 게임으로 끝내기',
+      start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
+      background_color: '#F4F6FB', theme_color: '#3D5AFE', lang: 'ko',
+      icons: [{ src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
+              { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }]
+    };
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    document.head.appendChild(link);
+  } catch (e) { /* manifest is optional */ }
+
+  /* ---------------- boot ---------------- */
+  renderHome();
+})();
+</script>
+</body>
+</html>
